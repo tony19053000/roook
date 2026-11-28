@@ -1,0 +1,403 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rook Deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --stage:#1A1918; --panel:#262624; --panel2:#30302E; --line:#3A3936;
+  --ink:#F0EEE6; --muted:#A8A59B; --faint:#6F6C64;
+  --accent:#E0563F; --good:#6BD9A0; --bad:#FF8C83; --warn:#E9C46A;
+  --serif:"Newsreader",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0e0d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:var(--sans);color:var(--ink)}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--stage);page-break-after:always;break-after:page;padding:96px 120px}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(1100px 700px at 88% 6%, rgba(224,86,63,.13), transparent 62%),
+  radial-gradient(900px 600px at 6% 100%, rgba(107,217,160,.07), transparent 60%)}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:28px 28px}
+.slide > *{position:relative;z-index:1}
+.num{position:absolute;right:120px;bottom:56px;font-family:var(--mono);font-size:18px;color:var(--faint)}
+.brandmark{position:absolute;left:120px;bottom:52px;display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:26px;color:var(--muted)}
+.brandmark svg{width:26px;height:26px}
+.eyebrow{font-size:19px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.025em;margin:0;line-height:1.04}
+h2{font-size:80px;max-width:1500px}
+h2 em,h1 em{font-style:italic;color:var(--accent)}
+.lead{font-size:30px;line-height:1.45;color:var(--muted);max-width:1300px;margin-top:26px}
+.card{background:rgba(38,38,36,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 40px 110px rgba(0,0,0,.45)}
+.mono{font-family:var(--mono)}
+.g{color:var(--good)}.r{color:var(--bad)}.y{color:var(--warn)}.a{color:var(--accent)}.m{color:var(--muted)}.f{color:var(--faint)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:9px 20px;border-radius:999px;font-size:22px;font-weight:600;white-space:nowrap}
+.pg{background:rgba(107,217,160,.14);color:var(--good);box-shadow:0 0 0 1px rgba(107,217,160,.3) inset}
+.pb{background:rgba(255,140,131,.14);color:var(--bad);box-shadow:0 0 0 1px rgba(255,140,131,.3) inset}
+.pn{background:rgba(240,238,230,.06);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+.blob{position:relative;width:58px;height:54px;border-radius:52% 48% 44% 46% / 58% 56% 44% 42%;flex:none;box-shadow:inset -7px -9px 0 rgba(0,0,0,.14),0 10px 24px rgba(0,0,0,.3)}
+.blob i{position:absolute;top:19px;width:8px;height:12px;border-radius:4px;background:#141312}
+.blob i:first-child{left:17px}.blob i:last-child{right:17px}
+.blob.s{width:40px;height:37px}.blob.s i{top:13px;width:6px;height:9px}.blob.s i:first-child{left:11px}.blob.s i:last-child{right:11px}
+
+/* 1 title */
+#s1{display:flex;flex-direction:column;justify-content:center}
+#s1 .logo{display:flex;align-items:center;gap:40px}
+#s1 .logo svg{width:190px;height:190px}
+#s1 h1{font-size:230px;letter-spacing:-.035em}
+#s1 .tag{font-family:var(--serif);font-size:72px;margin-top:34px;letter-spacing:-.02em}
+#s1 .sub{font-size:31px;color:var(--muted);margin-top:22px;max-width:1250px;line-height:1.45}
+#s1 .chips{display:flex;gap:16px;margin-top:54px;flex-wrap:wrap}
+#s1 .crew{position:absolute;right:120px;top:120px;display:grid;grid-template-columns:repeat(4,64px);gap:16px;opacity:.95}
+
+/* 2 problem */
+.calls{display:grid;gap:20px;font-family:var(--mono);font-size:34px;margin-top:56px}
+.calls div{display:flex;gap:22px;align-items:center}
+.calls b{color:var(--accent);font-weight:600}
+.code{font-size:26px;font-weight:600;padding:4px 14px;border-radius:10px;background:rgba(107,217,160,.13);color:var(--good)}
+.ledger{display:flex;gap:22px;margin-top:48px}
+.ledger .card{padding:24px 32px;min-width:300px}
+.ledger small{display:block;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ledger b{display:block;font-family:var(--mono);font-weight:500;font-size:80px;line-height:1.1;margin-top:6px}
+#s2 .side{position:absolute;right:120px;top:300px;width:600px;display:grid;gap:22px}
+#s2 .side .card{padding:28px 32px;font-size:27px;line-height:1.45;color:var(--muted)}
+#s2 .side .card b{color:var(--ink);font-weight:600}
+
+/* 3 guess vs prove */
+.vs{display:grid;grid-template-columns:330px 1fr 1fr;margin-top:60px;border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.vs div{padding:26px 32px;font-size:27px;line-height:1.4;border-top:1px solid var(--line);background:rgba(38,38,36,.85)}
+.vs .h{font-size:19px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;border-top:0;background:rgba(48,48,46,.95)}
+.vs .k{color:var(--muted);font-size:22px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding-top:31px}
+.vs .x{color:var(--muted)}
+.vs .p{color:var(--ink);background:rgba(107,217,160,.06)}
+
+/* 4 split */
+.split{display:grid;grid-template-columns:1fr 240px 1fr;align-items:center;margin-top:64px}
+.split .card{padding:44px 48px;min-height:500px}
+.split h3{font-family:var(--serif);font-weight:400;font-size:64px;margin:0;letter-spacing:-.02em}
+.split .k{font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:10px 0 30px}
+.split ul{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+.split li{font-size:29px;display:flex;gap:16px;align-items:center}
+.split li::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.6}
+.split .arrows{display:grid;gap:60px;justify-items:center;font-family:var(--mono);font-size:19px;color:var(--muted)}
+.split .arrows div{display:grid;justify-items:center;gap:8px;text-align:center;line-height:1.4}
+.split .arrows span{font-size:46px;line-height:1}
+.eng{box-shadow:0 0 0 2px rgba(224,86,63,.55),0 40px 110px rgba(0,0,0,.45)!important}
+
+/* 5 pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:70px}
+.pipe .card{padding:28px 24px;min-height:430px;display:flex;flex-direction:column}
+.pipe .n{font-family:var(--mono);font-size:20px;color:var(--faint)}
+.pipe h4{font-family:var(--serif);font-weight:400;font-size:40px;margin:10px 0 16px;letter-spacing:-.015em;line-height:1.05}
+.pipe p{font-size:22px;line-height:1.45;color:var(--muted);margin:0}
+.pipe .who{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:20px}
+.pipe .by{font-size:16px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-top:14px}
+.pipe .engine{box-shadow:0 0 0 2px rgba(224,86,63,.5),0 40px 110px rgba(0,0,0,.45)}
+.pipe .human{box-shadow:0 0 0 2px rgba(233,196,106,.55),0 40px 110px rgba(0,0,0,.45)}
+
+/* 6 agents */
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.agents .card{display:flex;gap:18px;align-items:center;padding:20px 22px}
+.agents b{display:block;font-size:26px;font-weight:600}
+.agents span{display:block;font-size:20px;color:var(--muted);margin-top:3px;line-height:1.3}
+.yaml{position:absolute;right:120px;top:96px;width:560px;padding:24px 28px;font-family:var(--mono);font-size:19px;line-height:1.6;color:var(--muted);white-space:pre}
+
+/* 7/8 demo */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:50px}
+.shot{border-radius:20px;overflow:hidden;border:1px solid #45443f;box-shadow:0 40px 110px rgba(0,0,0,.55)}
+.shot img{display:block;width:100%}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px;font-size:24px;color:var(--muted);line-height:1.4}
+.caps b{color:var(--ink)}
+.proof{display:grid;grid-template-columns:1.05fr 1.2fr .95fr;gap:24px;margin-top:54px}
+.proof .card{padding:30px 32px}
+.proof .t{font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:20px}
+.step{display:flex;gap:16px;align-items:baseline;font-family:var(--mono);font-size:25px;padding:12px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step i{font-style:normal;color:var(--faint);width:22px}
+.step small{margin-left:auto;font-size:19px;color:var(--muted)}
+.diff{font-family:var(--mono);font-size:21px;line-height:1.9;border-radius:14px;overflow:hidden;background:#141312;padding:14px 0;white-space:pre}
+.diff div{padding:0 20px}
+.diff .dm{background:rgba(255,140,131,.13);color:var(--bad)}
+.diff .dp{background:rgba(107,217,160,.13);color:var(--good)}
+.diff .c{color:var(--muted)}
+.chk{display:flex;gap:16px;align-items:center;font-size:25px;padding:13px 0;border-top:1px solid var(--line)}
+.chk:first-of-type{border-top:0}
+.chk .tk{width:36px;height:36px;border-radius:50%;background:var(--good);color:#12251b;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.chk small{display:block;font-family:var(--mono);font-size:18px;color:var(--muted)}
+
+/* 9 web */
+.web{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;margin-top:50px;align-items:start}
+.browser{border-radius:18px;overflow:hidden;border:1px solid #45443f;box-shadow:0 40px 110px rgba(0,0,0,.55);background:#1b1a19}
+.browser .bar{height:42px;display:flex;align-items:center;gap:9px;padding:0 16px;border-bottom:1px solid var(--line)}
+.browser .bar i{width:12px;height:12px;border-radius:50%;background:#3b3a37}
+.browser .bar span{margin-left:14px;font-family:var(--mono);font-size:16px;color:var(--faint);padding:4px 14px;border-radius:8px;background:#262624}
+.browser img{display:block;width:100%}
+.list{display:grid;gap:26px}
+.list > div{display:flex;gap:20px;font-size:28px;line-height:1.4}
+.list div i{font-style:normal;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;background:rgba(224,86,63,.15);color:var(--accent)}
+.list small{display:block;font-size:22px;color:var(--muted);margin-top:4px}
+
+/* 10 safety */
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+.safe .card{padding:32px 34px;min-height:250px}
+.safe .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:rgba(107,217,160,.14);color:var(--good);font-size:28px;font-weight:700;margin-bottom:20px}
+.safe b{display:block;font-size:30px;font-weight:600;line-height:1.25}
+.safe p{font-size:22px;color:var(--muted);line-height:1.45;margin:10px 0 0}
+
+/* 11 numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:64px}
+.nums .card{padding:36px 34px 32px}
+.nums b{display:block;font-family:var(--mono);font-weight:500;font-size:96px;line-height:1;letter-spacing:-.02em}
+.nums b small{font-size:42px;color:var(--muted)}
+.nums span{display:block;font-size:24px;color:var(--muted);line-height:1.4;margin-top:20px}
+.bob{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.bob .card{padding:26px 30px;font-size:24px;line-height:1.45;color:var(--muted)}
+.bob .card b{display:block;color:var(--ink);font-size:26px;margin-bottom:6px}
+.bob code{font-family:var(--mono);font-size:20px;color:var(--warn)}
+
+/* 12 close */
+#s12 .cols{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:56px}
+#s12 h3{font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 20px}
+#s12 .road{display:grid;gap:16px}
+#s12 .road div{display:flex;gap:18px;align-items:baseline;font-size:27px;line-height:1.35}
+#s12 .road div span{font-family:var(--mono);font-size:17px;padding:4px 10px;border-radius:8px;flex:none}
+#s12 .quote{font-family:var(--serif);font-size:62px;letter-spacing:-.02em;line-height:1.1}
+#s12 .links{display:grid;gap:14px;margin-top:40px;font-family:var(--mono);font-size:27px}
+#s12 .links div{display:flex;gap:16px;align-items:center;padding:14px 22px;border-radius:14px;background:rgba(38,38,36,.95);border:1px solid var(--line)}
+#s12 .links span{font-family:var(--sans);font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);width:70px}
+</style>
+
+<!-- 1 · title -->
+<section class="slide" id="s1">
+  <div class="crew">
+    <div class="blob" style="background:#5EC8B8"><i></i><i></i></div><div class="blob" style="background:#F0A060"><i></i><i></i></div><div class="blob" style="background:#7FB2F0"><i></i><i></i></div><div class="blob" style="background:#C98BF0"><i></i><i></i></div>
+    <div class="blob" style="background:#F08BB8"><i></i><i></i></div><div class="blob" style="background:#A98BF0"><i></i><i></i></div><div class="blob" style="background:#6BD9A0"><i></i><i></i></div><div class="blob" style="background:#E9C46A"><i></i><i></i></div>
+  </div>
+  <div class="logo"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg><h1>Rook</h1></div>
+  <div class="tag">Proof over <em>prediction.</em></div>
+  <div class="sub">Rook breaks your app's business rules on the real running app, shrinks the failure to the smallest proof, and only calls a fix done when the engine verifies it.</div>
+  <div class="chips"><span class="pill pn">● 13 IBM Bob agents</span><span class="pill pn">■ 1 deterministic engine</span><span class="pill pn">rook-weld-six.vercel.app</span><span class="pill pn">github.com/tony19053000/rook</span></div>
+  <div class="brandmark">IBM Bob 2.0 Hackathon · lablab.ai</div><div class="num">01</div>
+</section>
+
+<!-- 2 · problem -->
+<section class="slide" id="s2">
+  <div class="eyebrow">The problem</div>
+  <h2>The costliest bugs hide <em>between</em> valid requests.</h2>
+  <div class="calls">
+    <div><b>POST</b>/orders <span class="m">{ total: 100 }</span><span class="code">201</span></div>
+    <div><b>POST</b>/orders/7/cancel <span class="m">→ refunds 100</span><span class="code">200</span></div>
+    <div><b>POST</b>/orders/7/refund <span class="m">{ amount: 100 }</span><span class="code">200</span></div>
+  </div>
+  <div class="ledger">
+    <div class="card"><small>Order total</small><b>₹100</b></div>
+    <div class="card" style="box-shadow:0 0 0 3px rgba(255,140,131,.75),0 40px 110px rgba(0,0,0,.45)"><small>Refunded</small><b class="r">₹200</b></div>
+  </div>
+  <div class="side">
+    <div class="card"><b>Every request is valid on its own.</b> The bug only exists in the sequence, so nobody writes a test for it.</div>
+    <div class="card"><span class="pill pg">✓ All unit tests pass</span><br><br>Money, stock, permissions and order state break this way: double refunds, negative stock, bypassed checks.</div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">02</div>
+</section>
+
+<!-- 3 · guessing vs proving -->
+<section class="slide" id="s3">
+  <div class="eyebrow">Why AI review is not enough</div>
+  <h2>AI reviewers <span class="m">guess.</span> Rook <em>proves.</em></h2>
+  <div class="vs">
+    <div class="h"></div><div class="h m">AI code reviewer</div><div class="h g">Rook</div>
+    <div class="k">Output</div><div class="x">"This <i>might</i> be wrong…"</div><div class="p">A 4-step counterexample on the real app</div>
+    <div class="k">Who judges</div><div class="x">The model grades itself</div><div class="p">A deterministic engine, never the model</div>
+    <div class="k">Evidence</div><div class="x">A plausible explanation</div><div class="p">Replayed 10 / 10 · saved as a regression test</div>
+    <div class="k">The fix</div><div class="x">A suggestion to try</div><div class="p">Verified by 4 engine checks, then a PR</div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">03</div>
+</section>
+
+<!-- 4 · the idea -->
+<section class="slide" id="s4">
+  <div class="eyebrow">The idea</div>
+  <h2>Bob thinks. The engine <em>judges.</em></h2>
+  <div class="split">
+    <div class="card">
+      <h3>IBM Bob</h3><div class="k">13 agents · understand and propose</div>
+      <ul><li>Reads the code and the API</li><li>Proposes business rules, with evidence</li><li>Explains the root cause</li><li>Writes the test and the fix</li></ul>
+      <div style="display:flex;gap:10px;margin-top:34px">
+        <div class="blob s" style="background:#5EC8B8"><i></i><i></i></div><div class="blob s" style="background:#F0A060"><i></i><i></i></div><div class="blob s" style="background:#7FB2F0"><i></i><i></i></div><div class="blob s" style="background:#C98BF0"><i></i><i></i></div><div class="blob s" style="background:#A98BF0"><i></i><i></i></div><div class="blob s" style="background:#6BD9A0"><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="arrows"><div><span class="a">→</span>rules<br>fixes</div><div><span class="g">←</span>counterexamples<br>verdicts</div></div>
+    <div class="card eng">
+      <h3>Engine</h3><div class="k">deterministic · no AI inside</div>
+      <ul><li>Runs your real app in a sandbox</li><li>Checks every rule after every step</li><li>Shrinks and replays the failure</li><li>Verifies the fix, or rejects it</li></ul>
+      <div style="margin-top:34px"><span class="pill pb">Only the engine can say "rule broken" or "verified"</span></div>
+    </div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">04</div>
+</section>
+
+<!-- 5 · pipeline -->
+<section class="slide" id="s5">
+  <div class="eyebrow">How a run works</div>
+  <h2>One command, from repo to <em>verified fix.</em></h2>
+  <div class="pipe">
+    <div class="card"><span class="n">01</span><h4>Understand</h4><p>Read the repo, start the app in a Docker sandbox, turn the API into actions.</p><div class="who"><div class="blob s" style="background:#5EC8B8"><i></i><i></i></div><div class="blob s" style="background:#F0A060"><i></i><i></i></div><div class="blob s" style="background:#7FB2F0"><i></i><i></i></div></div><div class="by m">Bob</div></div>
+    <div class="card human"><span class="n">02</span><h4>Rules</h4><p>Bob proposes rules from the code, a critic drops weak ones, <b style="color:var(--ink)">you approve</b>.</p><div class="who"><div class="blob s" style="background:#C98BF0"><i></i><i></i></div><div class="blob s" style="background:#F08BB8"><i></i><i></i></div></div><div class="by y">Bob + you</div></div>
+    <div class="card engine"><span class="n">03</span><h4>Break</h4><p>Thousands of real request sequences. Every rule checked after every step.</p><div class="who"><span class="pill pn" style="font-size:18px">■ engine</span></div><div class="by a">Engine</div></div>
+    <div class="card engine"><span class="n">04</span><h4>Shrink &amp; replay</h4><p>Cut to the smallest failing sequence. Replay it 10 times on the real app.</p><div class="who"><span class="pill pn" style="font-size:18px">■ engine</span></div><div class="by a">Engine</div></div>
+    <div class="card"><span class="n">05</span><h4>Diagnose &amp; fix</h4><p>Find the root cause line, write a regression test, then the smallest fix. Each step reviewed.</p><div class="who"><div class="blob s" style="background:#A98BF0"><i></i><i></i></div><div class="blob s" style="background:#8BB8F0"><i></i><i></i></div><div class="blob s" style="background:#6BD9A0"><i></i><i></i></div><div class="blob s" style="background:#9ED98B"><i></i><i></i></div></div><div class="by m">Bob</div></div>
+    <div class="card engine"><span class="n">06</span><h4>Verify &amp; PR</h4><p>Exact replay, your tests, the new test, a fresh search. Only then a pull request.</p><div class="who"><span class="pill pg" style="font-size:18px">✓ verified</span></div><div class="by a">Engine</div></div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">05</div>
+</section>
+
+<!-- 6 · agents -->
+<section class="slide" id="s6">
+  <div class="eyebrow">Built on IBM Bob</div>
+  <h2 style="max-width:1080px">13 agents, each a <em>Bob Shell custom mode.</em></h2>
+  <div class="card yaml"><span class="f"># .bob/custom_modes.yaml</span>
+<span class="y">customModes</span>:
+  - <span class="y">slug</span>: rook-surgeon
+    <span class="y">name</span>: Surgeon
+    <span class="y">groups</span>: [read, [edit, {<span class="y">fileRegex</span>: …}]]
+<span class="f"># called as</span>
+<span class="g">bob run --mode rook-surgeon</span></div>
+  <div class="agents">
+    <div class="card"><div class="blob" style="background:#E0563F"><i></i><i></i></div><div><b>Coordinator</b><span>plans the next step</span></div></div>
+    <div class="card"><div class="blob" style="background:#5EC8B8"><i></i><i></i></div><div><b>Scout</b><span>reads the repo</span></div></div>
+    <div class="card"><div class="blob" style="background:#F0A060"><i></i><i></i></div><div><b>Mechanic</b><span>starts the app in a sandbox</span></div></div>
+    <div class="card"><div class="blob" style="background:#7FB2F0"><i></i><i></i></div><div><b>Mapper</b><span>turns the API into actions</span></div></div>
+    <div class="card"><div class="blob" style="background:#C98BF0"><i></i><i></i></div><div><b>Lawmaker</b><span>proposes rules from the code</span></div></div>
+    <div class="card"><div class="blob" style="background:#F08BB8"><i></i><i></i></div><div><b>Rule Critic</b><span>throws out weak rules</span></div></div>
+    <div class="card"><div class="blob" style="background:#E9A0C0"><i></i><i></i></div><div><b>Test Designer</b><span>designs targeted scenarios</span></div></div>
+    <div class="card"><div class="blob" style="background:#B8B0A0"><i></i><i></i></div><div><b>Strategist</b><span>steers the search</span></div></div>
+    <div class="card"><div class="blob" style="background:#A98BF0"><i></i><i></i></div><div><b>Detective</b><span>finds the root cause</span></div></div>
+    <div class="card"><div class="blob" style="background:#8BB8F0"><i></i><i></i></div><div><b>Diagnosis Reviewer</b><span>checks it against evidence</span></div></div>
+    <div class="card"><div class="blob" style="background:#6BD9A0"><i></i><i></i></div><div><b>Surgeon</b><span>writes the test, then the fix</span></div></div>
+    <div class="card"><div class="blob" style="background:#9ED98B"><i></i><i></i></div><div><b>Fix Reviewer</b><span>reviews the patch</span></div></div>
+  </div>
+  <div style="display:flex;gap:18px;margin-top:18px">
+    <div class="card" style="display:flex;gap:18px;align-items:center;padding:20px 22px;width:calc((100% - 54px)/4)"><div class="blob" style="background:#E9C46A"><i></i><i></i></div><div><b style="font-size:26px">Guide</b><span style="display:block;font-size:20px;color:var(--muted);margin-top:3px">answers you mid-run</span></div></div>
+    <div style="flex:1;display:flex;align-items:center;font-size:24px;color:var(--muted);line-height:1.45;padding-left:14px">Each agent has its own tool rights: all read-only, except the Mechanic (its sandbox files) and the Surgeon (only the diagnosed file and its test).</div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">06</div>
+</section>
+
+<!-- 7 · CLI -->
+<section class="slide" id="s7">
+  <div class="eyebrow">Demo · the CLI is the hero</div>
+  <h2>A crew of agents, <em>in your terminal.</em></h2>
+  <div class="shots">
+    <div class="shot"><img src="img/t0046.0.jpg" alt=""></div>
+    <div class="shot"><img src="img/t0060.5.jpg" alt=""></div>
+  </div>
+  <div class="caps">
+    <div><b class="mono">rook run ~/demo/shop-app</b> · the Scout, Mechanic and Mapper learn the app, live.</div>
+    <div><b>You stay in control.</b> Rules are proposed from the code; nothing runs until you approve them.</div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">07</div>
+</section>
+
+<!-- 8 · the proof -->
+<section class="slide" id="s8">
+  <div class="eyebrow">The proof · shop-app, Node/Express</div>
+  <h2>Break it. Explain it. <em>Fix it, verified.</em></h2>
+  <div class="proof">
+    <div class="card"><div class="t">Counterexample cx-001 · 4 steps</div>
+      <div class="step"><i>1</i>create_product<small>price 100</small></div>
+      <div class="step"><i>2</i>place_order<small>total 100</small></div>
+      <div class="step"><i>3</i>cancel_order<small>refunds 100</small></div>
+      <div class="step"><i>4</i><span class="r">refund_order</span><small class="r">refunded 200</small></div>
+      <div style="margin-top:20px"><span class="pill pg">✓ Replayed 10 / 10</span></div>
+    </div>
+    <div class="card"><div class="t">Root cause · src/routes/orders.js : 264</div>
+      <div style="font-size:23px;color:var(--muted);line-height:1.45;margin-bottom:20px">The refund is checked against the full order total, not what is still refundable.</div>
+      <div class="diff"><div class="c">  const numAmount = Number(req.body.amount);</div><div class="dm">- if (numAmount &gt; order.total) {</div><div class="dp">+ if (numAmount &gt; order.total - order.refundedTotal) {</div></div>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap"><span class="pill pg" style="font-size:18px">✓ Diagnosis Reviewer</span><span class="pill pg" style="font-size:18px">✓ Fix Reviewer</span></div>
+    </div>
+    <div class="card"><div class="t">Verified by the engine</div>
+      <div class="chk"><span class="tk">✓</span><div>Exact replay<small>rule holds 10 / 10</small></div></div>
+      <div class="chk"><span class="tk">✓</span><div>Project tests<small>npm test</small></div></div>
+      <div class="chk"><span class="tk">✓</span><div>New regression test<small>fails before, passes after</small></div></div>
+      <div class="chk"><span class="tk">✓</span><div>Fresh search<small>new seed, no violation</small></div></div>
+      <div style="margin-top:18px;font-family:var(--mono);font-size:20px" class="g">→ PR on rook/fix-cx-001</div>
+    </div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">08</div>
+</section>
+
+<!-- 9 · web -->
+<section class="slide" id="s9">
+  <div class="eyebrow">Also on the web</div>
+  <h2>Same agents. <em>No install.</em></h2>
+  <div class="web">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>rook-weld-six.vercel.app</span></div><img src="../video/web-home.png" alt=""></div>
+    <div class="list">
+      <div><i>1</i><div>Try an example, no sign-in<small>A guest run on a demo repo reaches a verified fix.</small></div></div>
+      <div><i>2</i><div>Sign in, connect GitHub<small>Pick a repository and ask what to check.</small></div></div>
+      <div><i>3</i><div>Watch the same event stream<small>Rules card, live search, counterexample, fix, verify.</small></div></div>
+      <div><i>4</i><div>Recorded Bob sessions<small>Demo runs replay real Bob output, so they cost 0 coins.</small></div></div>
+    </div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">09</div>
+</section>
+
+<!-- 10 · safety -->
+<section class="slide" id="s10">
+  <div class="eyebrow">Safe by design</div>
+  <h2>It runs other people's code, <em>so it's locked down.</em></h2>
+  <div class="safe">
+    <div class="card"><div class="ic">■</div><b>The engine decides</b><p>The model never grades itself. Pass or fail comes only from deterministic code.</p></div>
+    <div class="card"><div class="ic">⌂</div><b>Docker sandbox</b><p>The target app runs isolated, non-root, bound to localhost.</p></div>
+    <div class="card"><div class="ic">✕</div><b>Bob output is never executed</b><p>Rules run through a safe expression evaluator; actions are declarative HTTP calls.</p></div>
+    <div class="card"><div class="ic">✓</div><b>A human approves</b><p>You approve the rules and the fix. Only the Surgeon edits, only in a workspace copy.</p></div>
+    <div class="card"><div class="ic">⎇</div><b>Never the default branch</b><p>Fixes land on a rook/fix-* branch as a pull request, with the evidence.</p></div>
+    <div class="card"><div class="ic">⚿</div><b>Secrets stay out</b><p>Never in git, logs, events or prompts. Repo content is treated as untrusted data.</p></div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">10</div>
+</section>
+
+<!-- 11 · numbers -->
+<section class="slide" id="s11">
+  <div class="eyebrow">By the numbers</div>
+  <h2>Small bill, <em>real proof.</em></h2>
+  <div class="nums">
+    <div class="card"><b class="a">13</b><span>IBM Bob agents, each a Bob Shell custom mode</span></div>
+    <div class="card"><b class="g">10<small>/10</small></b><span>replays before a bug counts as real</span></div>
+    <div class="card"><b>4</b><span>engine checks before a fix counts as verified</span></div>
+    <div class="card"><b><small>~</small>14<small>/40</small></b><span>Bobcoins for the whole build, thanks to record / replay</span></div>
+  </div>
+  <div class="bob">
+    <div class="card"><b>Streamed, typed output</b><code>bob run --format stream-json</code> drives the live UI; every agent must return JSON that matches a schema.</div>
+    <div class="card"><b>Record and replay</b>Every Bob call is recorded, so tests and demo runs replay real Bob output for 0 coins.</div>
+    <div class="card"><b>Three surfaces, one contract</b>CLI, server and web share one event schema: the same run looks the same everywhere.</div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div><div class="num">11</div>
+</section>
+
+<!-- 12 · next + close -->
+<section class="slide" id="s12">
+  <div class="eyebrow">What's next</div>
+  <div class="cols">
+    <div>
+      <h3>Roadmap</h3>
+      <div class="road">
+        <div><span class="pg">NEXT</span>Rook on every pull request, as a GitHub App</div>
+        <div><span class="pg">NEXT</span>A CI gate: fail the build when an approved rule breaks</div>
+        <div><span class="pn">LATER</span>Check AI-written code the moment it lands</div>
+        <div><span class="pn">LATER</span>Policy rules: no cross-tenant reads, support never sees payroll</div>
+        <div><span class="pn">LATER</span>Continuous rule testing against staging</div>
+      </div>
+      <h3 style="margin-top:46px">Who it's for</h3>
+      <div style="font-size:26px;color:var(--muted);line-height:1.5">Backend teams with money, stock, permissions or state machines: fintech, e-commerce, SaaS billing, and anyone shipping code written by AI agents.</div>
+    </div>
+    <div>
+      <div class="quote">Don't ask AI if your code is correct.<br><em>Make the code prove it.</em></div>
+      <div class="links">
+        <div><span>Web</span>rook-weld-six.vercel.app</div>
+        <div><span>Code</span>github.com/tony19053000/rook</div>
+        <div style="font-size:21px"><span>CLI</span>uv tool install git+https://github.com/tony19053000/rook</div>
+      </div>
+    </div>
+  </div>
+  <div class="brandmark"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook · built with IBM Bob</div><div class="num">12</div>
+</section>

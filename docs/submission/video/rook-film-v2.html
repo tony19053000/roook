@@ -1,0 +1,1182 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rook Launch Film v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --stage:#1A1918; --panel:#262624; --panel2:#30302E; --line:#3A3936;
+  --ink:#F0EEE6; --muted:#A8A59B; --faint:#6F6C64;
+  --accent:#E0563F; --good:#6BD9A0; --bad:#FF8C83; --warn:#E9C46A;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+html,body{height:100%;margin:0;background:#0f0e0d;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink)}
+#fit{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1920px;height:1080px;background:var(--stage);overflow:hidden;transform-origin:center center;flex:none}
+canvas{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.plane{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.abs{position:absolute}
+.hid{visibility:hidden}
+#grain{opacity:.07;mix-blend-mode:overlay;image-rendering:pixelated}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#dim{position:absolute;inset:0;background:#0b0a0a;opacity:0;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.ch,.wd{display:inline-block;will-change:transform,filter,opacity}
+.lab{font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;font-size:20px;font-weight:600;white-space:nowrap}
+.pbad{background:rgba(255,140,131,.14);color:var(--bad);box-shadow:0 0 0 1px rgba(255,140,131,.25) inset}
+.pgood{background:rgba(107,217,160,.14);color:var(--good);box-shadow:0 0 0 1px rgba(107,217,160,.25) inset}
+.card{position:absolute;background:rgba(38,38,36,.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 50px 140px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;padding:32px 38px}
+.serif{font-family:var(--serif);letter-spacing:-.02em}
+.mono{font-family:var(--mono)}
+em{font-style:italic}
+
+/* agent blob character */
+.blob{position:relative;width:64px;height:60px;border-radius:52% 48% 44% 46% / 58% 56% 44% 42%;flex:none;box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),0 10px 26px rgba(0,0,0,.35)}
+.blob .eye{position:absolute;top:22px;width:9px;height:13px;border-radius:5px;background:#141312;transform-origin:50% 50%}
+.blob .eye.l{left:19px}.blob .eye.r{right:19px}
+.blob .eye::after{content:"";position:absolute;left:2px;top:2px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}
+.blob.sm{width:44px;height:42px}.blob.sm .eye{top:15px;width:7px;height:10px}.blob.sm .eye.l{left:12px}.blob.sm .eye.r{right:12px}
+
+/* ---------- S1 cold open ---------- */
+#s1 .calls{position:absolute;left:520px;top:300px;display:grid;gap:30px;font-family:var(--mono);font-size:44px}
+#s1 .call{display:flex;gap:26px;align-items:baseline;white-space:pre;height:58px}
+#s1 .verb{color:var(--accent);font-weight:600}
+#s1 .code{display:inline-block;color:var(--good);font-weight:600;font-size:34px;padding:2px 14px;border-radius:10px;background:rgba(107,217,160,.12);transform:scale(0)}
+#s1 .ms{color:var(--faint);font-size:22px;opacity:0}
+#s1 .caret{display:inline-block;width:22px;height:46px;background:var(--ink);vertical-align:-8px}
+#ledger{position:absolute;left:520px;top:620px;display:flex;gap:26px}
+#ledger .cell{background:rgba(38,38,36,.9);border:1px solid var(--line);border-radius:18px;padding:22px 30px;min-width:300px}
+#ledger .cell small{display:block;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#ledger .cell b{display:block;font-family:var(--mono);font-weight:500;font-size:84px;margin-top:6px;line-height:1}
+.flap{display:inline-flex;gap:6px;perspective:600px;vertical-align:top}
+.flap i{font-style:normal;display:inline-block;width:.64em;text-align:center;background:linear-gradient(#2b2a28 0 49%,#141312 49% 51%,#2b2a28 51%);border-radius:8px;padding:4px 2px;transform-origin:50% 50%}
+#ledger .red{color:var(--bad)}
+#uline{position:absolute;left:0;top:0;overflow:visible}
+#badge{position:absolute;left:520px;top:830px;font-family:var(--mono);font-size:26px;color:var(--good);padding:12px 22px;border-radius:14px;background:rgba(107,217,160,.1);box-shadow:0 0 0 1px rgba(107,217,160,.3) inset;opacity:0}
+
+/* ---------- S2 thesis ---------- */
+#s2 .line{position:absolute;left:0;width:1920px;top:410px;text-align:center;font-family:var(--serif);font-size:150px;line-height:1.1;letter-spacing:-.025em;transform-style:preserve-3d;backface-visibility:hidden}
+#s2 .persp{position:absolute;inset:0;perspective:1400px;perspective-origin:50% 45%}
+#lineA{color:var(--ink)}
+#lineA .gs{color:var(--muted)}
+#lineB em{color:var(--accent)}
+#pen{position:absolute;left:0;top:0;overflow:visible}
+.bub{position:absolute;padding:18px 26px;border-radius:22px 22px 22px 6px;background:rgba(48,48,46,.85);border:1px solid var(--line);font-size:30px;color:var(--muted);white-space:nowrap}
+.bub em{color:var(--ink)}
+#logo{position:absolute;left:960px;top:470px;width:0;height:0}
+#glyph{position:absolute;left:-330px;top:-130px;width:260px;height:260px;overflow:visible}
+#word{position:absolute;left:-30px;top:-118px;font-family:var(--serif);font-size:210px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+#tagline{position:absolute;left:0;width:1920px;top:660px;text-align:center;font-size:30px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+#tagline b{color:var(--accent);font-weight:600}
+#bloom{position:absolute;left:960px;top:480px;width:1400px;height:900px;margin:-450px 0 0 -700px;border-radius:50%;background:radial-gradient(closest-side,rgba(224,86,63,.28),rgba(224,86,63,0));opacity:0}
+
+/* ---------- S3 diagram ---------- */
+#s3 .panel{position:absolute;top:250px;width:640px;height:520px}
+#s3 .panel svg{position:absolute;inset:0;overflow:visible}
+#bobP{left:180px}#engP{left:1100px}
+#s3 h4{position:absolute;left:44px;top:40px;margin:0;font-family:var(--serif);font-weight:400;font-size:62px;letter-spacing:-.02em}
+#s3 .sub{position:absolute;left:46px;top:122px;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#agents{position:absolute;left:44px;top:180px;width:560px;display:flex;flex-wrap:wrap;gap:14px 16px}
+#bobP .verbs,#engP .verbs{position:absolute;left:46px;bottom:36px;font-size:27px;color:var(--ink)}
+#engP .rows{position:absolute;left:44px;top:180px;display:grid;gap:12px;width:552px}
+#engP .rows div{display:flex;justify-content:space-between;align-items:center;padding:11px 20px;border-radius:12px;background:rgba(48,48,46,.9);font-size:25px}
+#engP .rows div span{font-family:var(--mono);color:var(--good);font-size:24px}
+#flow{position:absolute;left:0;top:0;overflow:visible}
+.flowlab{position:absolute;font-family:var(--mono);font-size:22px;color:var(--muted);padding:4px 12px;border-radius:8px;background:#1f1e1d}
+#stamp{position:absolute;left:0;width:1920px;top:835px;text-align:center}
+#stamp span{display:inline-block;font-family:var(--serif);font-size:64px;letter-spacing:-.015em;padding:14px 40px;border:3px solid var(--accent);border-radius:16px;color:var(--ink);background:rgba(26,25,24,.9);transform:rotate(-2.5deg)}
+#stamp span em{color:var(--accent)}
+
+/* ---------- terminal with real footage ---------- */
+#term{position:absolute;left:240px;top:115px;width:1440px;height:850px;border-radius:22px;background:#0e0e0d;border:1px solid #45443f;box-shadow:0 70px 180px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.03) inset;overflow:hidden;-webkit-box-reflect:below 14px linear-gradient(transparent 82%,rgba(255,255,255,.07))}
+#term .bar{height:40px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#1b1a19;border-bottom:1px solid var(--line)}
+#term .dot{width:13px;height:13px;border-radius:50%;background:#3b3a37}
+#term .ttl{margin-left:14px;font-family:var(--mono);font-size:17px;color:var(--faint)}
+#term .rec{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px;color:var(--bad);letter-spacing:.08em}
+#term .rec i{width:9px;height:9px;border-radius:50%;background:var(--bad)}
+#screen{position:absolute;left:0;top:41px;width:1440px;height:810px;overflow:hidden;background:#0e0e0d}
+#tbody{position:absolute;left:0;top:0;right:0;padding:20px 34px;font-family:var(--mono);font-size:21px;color:var(--ink)}
+.tl{height:34px;line-height:34px;white-space:pre;display:flex;align-items:center;gap:12px;border-radius:6px;padding:0 8px;margin:0 -8px}
+.tl b{font-weight:600}
+.tl.tsel{background:rgba(224,86,63,.16)}
+.ps{color:var(--accent);font-weight:600}.mut{color:var(--muted)}.fnt{color:var(--faint)}.g{color:var(--good)}.r{color:var(--bad)}.y{color:var(--warn)}
+.cursor{display:inline-block;width:11px;height:24px;background:var(--ink);margin-left:-8px}
+.cb{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;border:2px solid var(--faint);font-size:14px;font-weight:700;color:#12251b;box-sizing:border-box}
+.cb.on{background:var(--good);border-color:var(--good)}
+.ok{display:inline-block}
+.blob.xs{width:24px;height:22px;box-shadow:inset -3px -4px 0 rgba(0,0,0,.14)}.blob.xs .eye{top:7px;width:4px;height:7px;border-radius:2px}.blob.xs .eye.l{left:6px}.blob.xs .eye.r{right:6px}.blob.xs .eye::after{display:none}
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+#screen .gh{opacity:0;mix-blend-mode:screen}
+#nofoot{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);color:var(--faint);font-size:30px}
+#speed{position:absolute;right:22px;top:58px;font-family:var(--mono);font-size:24px;font-weight:600;color:#141312;background:var(--warn);padding:6px 14px;border-radius:10px;opacity:0}
+#lower{position:absolute;left:120px;top:990px;display:flex;align-items:center;gap:18px;font-size:22px;color:var(--muted)}
+#lower b{color:var(--ink);font-weight:600}
+#lower .bar2{width:5px;height:38px;background:var(--accent);border-radius:3px}
+#lower .live{display:inline-flex;align-items:center;gap:8px;color:var(--bad);font-family:var(--mono);font-size:18px;letter-spacing:.1em}
+#lower .live i{width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.acard{position:absolute;left:1530px;width:340px;display:flex;gap:18px;align-items:center;padding:18px 20px;border-radius:20px;background:rgba(38,38,36,.95);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.acard b{display:block;font-size:26px;font-weight:600}
+.acard span{display:block;font-size:19px;color:var(--muted);margin-top:2px;line-height:1.3}
+#chips{position:absolute;left:250px;top:40px;display:flex;gap:10px}
+.achip{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 6px;border-radius:999px;background:rgba(38,38,36,.95);border:1px solid var(--line);font-size:18px;font-weight:600}
+.achip .blob{transform:scale(.55);margin:-10px -12px -10px -10px}
+#lockbox{position:absolute;left:0;top:0;overflow:visible}
+#hole{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:14px;box-shadow:0 0 0 4000px rgba(10,9,9,0);pointer-events:none}
+#keycap{position:absolute;width:96px;height:96px;border-radius:18px;background:linear-gradient(#3a3936,#262624);border:1px solid #55534d;box-shadow:0 8px 0 #141312,0 20px 50px rgba(0,0,0,.6);display:grid;place-items:center;font-size:48px;color:var(--ink);opacity:0}
+.callout{position:absolute;padding:14px 22px;border-radius:14px;font-size:26px;font-weight:600;white-space:nowrap;opacity:0}
+#counter{position:absolute;left:1500px;top:170px;width:360px}
+#counter .t{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+#counter b{font-family:var(--mono);font-size:54px;font-weight:500;font-variant-numeric:tabular-nums}
+#counter small{font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* broken + counterexample */
+#broken{position:absolute;left:0;width:1920px;top:360px;text-align:center;font-family:var(--serif);font-size:230px;letter-spacing:-.03em;line-height:1}
+#broken div{position:absolute;left:0;right:0}
+#broken .c1{color:#00e0ff;mix-blend-mode:screen;opacity:0}
+#broken .c2{color:#ff2a55;mix-blend-mode:screen;opacity:0}
+#broken .main{color:var(--bad);text-shadow:0 0 60px rgba(255,140,131,.35)}
+#dock{position:absolute;left:1470px;top:130px;font-size:24px;opacity:0}
+#accord{position:absolute;left:0;width:1920px;top:250px;display:flex;justify-content:center;gap:12px}
+#accord i{display:block;width:88px;height:62px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+#acclab{position:absolute;left:0;width:1920px;top:340px;text-align:center;font-family:var(--mono);font-size:30px;color:var(--muted)}
+#acclab b{color:var(--accent);font-weight:600}
+#steps{position:absolute;left:0;width:1920px;top:420px;display:flex;justify-content:center;gap:22px}
+.step{width:370px;padding:22px 24px;border-radius:18px;background:rgba(38,38,36,.96);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.step small{font-family:var(--mono);font-size:18px;color:var(--faint)}
+.step b{display:block;font-family:var(--mono);font-size:31px;font-weight:600;margin-top:8px}
+.step span{display:block;font-family:var(--mono);font-size:19px;color:var(--muted);margin-top:6px}
+.step.last{box-shadow:0 0 0 2px var(--bad),0 30px 80px rgba(0,0,0,.5)}
+#arrows{position:absolute;left:0;top:0;overflow:visible}
+#ledger2{position:absolute;left:0;width:1920px;top:640px;display:flex;justify-content:center;gap:24px}
+#ledger2 .cell{background:rgba(38,38,36,.96);border:1px solid var(--line);border-radius:18px;padding:18px 30px;min-width:300px}
+#ledger2 small{display:block;font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#ledger2 b{display:block;font-family:var(--mono);font-size:70px;font-weight:500;line-height:1.1;margin-top:4px}
+#replay{position:absolute;left:0;width:1920px;top:850px;text-align:center}
+#replay span{display:inline-block;font-size:34px;padding:14px 30px;border-radius:16px;border:3px solid var(--good);color:var(--good);font-weight:600;background:rgba(26,25,24,.92);transform:rotate(-2deg)}
+#dots10{position:absolute;left:0;width:1920px;top:800px;display:flex;justify-content:center;gap:12px}
+#dots10 i{width:22px;height:22px;border-radius:50%;background:var(--good);box-shadow:0 0 16px rgba(107,217,160,.6)}
+
+/* diagnosis + diff */
+#diag{position:absolute;left:0;width:1920px;top:0;height:1080px}
+#loc{position:absolute;left:0;width:1920px;top:190px;text-align:center;font-family:var(--mono);font-size:64px;color:var(--bad)}
+#loc small{display:block;font-family:var(--sans);font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:14px}
+#why{position:absolute;left:0;width:1920px;top:320px;text-align:center;font-size:32px;color:var(--muted)}
+#diff{position:absolute;left:260px;top:420px;width:1400px;border-radius:20px;background:#141312;border:1px solid var(--line);box-shadow:0 50px 140px rgba(0,0,0,.6);padding:26px 0;font-family:var(--mono);font-size:32px;line-height:1.9;overflow:hidden}
+#diff div{padding:0 36px;white-space:pre;position:relative}
+#diff .dm{background:rgba(255,140,131,.13);color:var(--bad)}
+#diff .dp{background:rgba(107,217,160,.13);color:var(--good)}
+#diff .ctx{color:var(--muted)}
+#diff .scan{position:absolute;top:0;bottom:0;width:160px;background:linear-gradient(90deg,transparent,rgba(107,217,160,.55),transparent);left:-200px}
+#revs{position:absolute;left:0;width:1920px;top:800px;display:flex;justify-content:center;gap:18px}
+
+/* verify */
+#ver{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#ver .lab{position:absolute;left:0;width:1920px;top:150px;text-align:center}
+#checks{position:absolute;left:420px;top:210px;width:1080px;display:grid;gap:16px}
+.check{display:flex;align-items:center;gap:26px;padding:22px 30px;border-radius:18px;background:rgba(38,38,36,.96);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.check .n{font-family:var(--mono);color:var(--faint);font-size:22px;width:30px}
+.check b{font-size:34px;font-weight:500;flex:1}
+.check small{font-family:var(--mono);font-size:21px;color:var(--muted)}
+.check .tick{width:54px;height:54px;border-radius:50%;background:var(--good);color:#12251b;display:grid;place-items:center;font-size:32px;font-weight:700;transform:scale(0)}
+#verdict{position:absolute;left:0;width:1920px;top:700px;text-align:center;font-family:var(--serif);font-size:150px;letter-spacing:-.03em;color:var(--good);line-height:1;text-shadow:0 0 80px rgba(107,217,160,.35)}
+#prcard{position:absolute;left:0;width:1920px;top:890px;display:flex;justify-content:center;perspective:900px}
+#prcard div{display:flex;gap:22px;align-items:center;padding:16px 28px;border-radius:16px;background:rgba(38,38,36,.96);border:1px solid var(--line);font-size:25px}
+#prcard .mono{color:var(--good)}
+#gbloom{position:absolute;left:960px;top:760px;width:1800px;height:1000px;margin:-500px 0 0 -900px;border-radius:50%;background:radial-gradient(closest-side,rgba(107,217,160,.3),rgba(107,217,160,0));opacity:0}
+
+/* web */
+#web{position:absolute;left:210px;top:130px;width:1500px;height:840px;border-radius:22px;overflow:hidden;background:#262624;border:1px solid var(--line);box-shadow:0 70px 180px rgba(0,0,0,.65);display:flex}
+#web .side{width:300px;background:#1f1e1d;padding:26px 20px;display:grid;align-content:start;gap:8px;font-size:20px}
+#web .wm{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:34px;margin-bottom:14px}
+#web .nav{padding:10px 14px;border-radius:10px;color:var(--muted)}
+#web .nav.new{background:var(--panel2);color:var(--ink)}
+#web .rec{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:16px 0 4px}
+#web .item{display:flex;gap:10px;align-items:center;padding:8px 14px;color:var(--muted);font-size:18px}
+#web .item i{width:9px;height:9px;border-radius:50%;background:var(--good)}
+#web .main{flex:1;position:relative}
+#web .hello{position:absolute;top:150px;left:0;right:0;text-align:center;font-family:var(--serif);font-size:52px;letter-spacing:-.02em}
+#web .comp{position:absolute;left:140px;right:140px;top:300px}
+#web .box{border:1px solid var(--line);border-radius:20px;background:var(--panel2);padding:24px 26px 20px;font-size:24px;color:var(--ink);min-height:120px;position:relative}
+#web .box .ph{color:var(--faint)}
+#web .row{position:absolute;left:24px;right:24px;bottom:16px;display:flex;gap:10px;align-items:center}
+#web .chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:17px;color:var(--muted);background:#262624}
+#web .send{margin-left:auto;width:42px;height:42px;border-radius:12px;background:var(--accent)}
+#web .menu{position:absolute;left:140px;top:470px;width:420px;border-radius:16px;background:#2c2c2a;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);padding:10px;opacity:0}
+#web .menu div{padding:12px 16px;border-radius:10px;font-family:var(--mono);font-size:19px;color:var(--muted)}
+#web .menu div.on{background:rgba(224,86,63,.16);color:var(--ink)}
+#web .rules{position:absolute;left:140px;right:140px;top:250px;border-radius:18px;background:#2c2c2a;border:1px solid var(--line);padding:26px 30px;opacity:0}
+#web .rules .r{display:flex;gap:16px;align-items:center;padding:12px 0;font-size:22px;border-top:1px solid var(--line)}
+#web .rules .r:first-of-type{border-top:0}
+#web .rules .bx{width:24px;height:24px;border-radius:6px;background:var(--good);color:#12251b;display:grid;place-items:center;font-size:16px;font-weight:700}
+#web .rules .bx.off{background:transparent;border:2px solid var(--faint)}
+#webtag{position:absolute;left:0;width:1920px;top:52px;text-align:center;font-size:24px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+#beat{position:absolute;left:210px;top:990px;display:flex;gap:14px}
+#beat span{font-size:20px;color:var(--faint);padding:6px 16px;border-radius:999px;border:1px solid var(--line)}
+#beat span.on{color:var(--ink);border-color:var(--accent);background:rgba(224,86,63,.14)}
+
+/* numbers + safety */
+#nums{position:absolute;left:0;width:1920px;top:330px;display:flex;justify-content:center;gap:26px}
+#nums .tile{width:370px;padding:30px 30px 26px;border-radius:22px;background:rgba(38,38,36,.95);border:1px solid var(--line);box-shadow:0 40px 110px rgba(0,0,0,.55)}
+#nums b{display:flex;align-items:baseline;font-family:var(--mono);font-size:92px;font-weight:500;line-height:1;color:var(--ink)}
+#nums b small{font-size:44px;color:var(--muted)}
+#nums .flap i{padding:6px 2px}
+#nums .tile > span{display:block;margin-top:18px;font-size:22px;line-height:1.35;color:var(--muted)}
+#nums .tile:first-child b{color:var(--accent)}
+#nums .tile:nth-child(3) b .flap{color:var(--good)}
+#safe{position:absolute;left:0;width:1920px;top:640px;display:grid;justify-content:center;gap:18px}
+#safe div{display:flex;align-items:center;gap:20px;font-family:var(--serif);font-size:54px;letter-spacing:-.015em}
+#safe i{font-style:normal;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--good);color:#12251b;font-family:var(--sans);font-size:28px;font-weight:700}
+
+/* end */
+#end .glyph{position:absolute;left:890px;top:170px;width:140px;height:140px}
+#end .l1,#end .l2{position:absolute;left:0;width:1920px;text-align:center;font-family:var(--serif);letter-spacing:-.025em;line-height:1.05}
+#end .l1{top:360px;font-size:92px}
+#end .l2{top:470px;font-size:120px;color:var(--accent);font-style:italic}
+#end .links{position:absolute;left:0;width:1920px;top:680px;display:flex;justify-content:center;gap:28px;font-family:var(--mono);font-size:30px}
+#end .links span{padding:12px 24px;border-radius:14px;background:rgba(38,38,36,.95);border:1px solid var(--line)}
+#end .bob{position:absolute;left:0;width:1920px;top:800px;text-align:center;font-size:21px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+/* captions + controls */
+#cap{position:absolute;left:0;right:0;bottom:40px;text-align:center;pointer-events:none}
+#cap span{display:inline-block;max-width:1500px;font-size:31px;line-height:1.35;padding:10px 26px;border-radius:14px;background:rgba(12,11,10,.78);color:var(--ink);text-wrap:balance;box-shadow:0 0 0 1px rgba(255,255,255,.05) inset}
+#cap span:empty{display:none}
+.nocap #cap{display:none}
+#ui{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font:14px var(--sans);color:#ccc;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:12px}
+#ui button{font:inherit;color:#fff;background:#333;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+#ui button:focus-visible{outline:2px solid var(--accent)}
+#ui input{width:420px;accent-color:var(--accent)}
+.render #ui{display:none}
+</style>
+
+<div id="fit"><div id="stage">
+  <canvas id="bg" width="1920" height="1080"></canvas>
+
+  <div class="plane" id="mid">
+    <!-- S1 cold open -->
+    <div id="s1" class="plane hid">
+      <div class="calls">
+        <div class="call"><span id="k0"></span><span class="code" id="c0">201</span><span class="ms" id="m0">14 ms</span></div>
+        <div class="call"><span id="k1"></span><span class="code" id="c1">200</span><span class="ms" id="m1">9 ms</span></div>
+        <div class="call"><span id="k2"></span><span class="code" id="c2">200</span><span class="ms" id="m2">11 ms</span></div>
+      </div>
+      <div id="ledger">
+        <div class="cell" id="lc1"><small>Order total</small><b>₹100</b></div>
+        <div class="cell" id="lc2"><small>Refunded</small><b id="refb">₹<span class="flap" id="flap1"></span></b></div>
+      </div>
+      <div id="badge">✓ 14 / 14 tests passing</div>
+      <svg id="uline" width="1920" height="1080"><path id="ulp" d="M925 800 C 990 808, 1080 794, 1160 802" fill="none" stroke="#FF8C83" stroke-width="7" stroke-linecap="round"/></svg>
+    </div>
+
+    <!-- S2 thesis -->
+    <div id="s2" class="plane hid">
+      <div class="bub" id="b1" style="left:250px;top:190px">this <em>might</em> be wrong…</div>
+      <div class="bub" id="b2" style="left:1250px;top:250px">possibly a race condition?</div>
+      <div class="bub" id="b3" style="left:1180px;top:720px"><em>consider</em> checking the refund path</div>
+      <div class="bub" id="b4" style="left:330px;top:760px">looks fine, probably</div>
+      <div class="persp">
+        <div class="line" id="lineA">AI reviewers <span class="gs">guess.</span></div>
+        <div class="line" id="lineB">Rook <em>proves.</em></div>
+      </div>
+      <svg id="pen" width="1920" height="1080"><path id="penp" d="M1130 505 C 1250 492, 1380 512, 1520 490 S 1600 500, 1610 497" fill="none" stroke="#FF8C83" stroke-width="12" stroke-linecap="round"/></svg>
+    </div>
+
+    <!-- S2b logo -->
+    <div id="s2b" class="plane hid">
+      <div id="bloom"></div>
+      <div id="logo">
+        <svg id="glyph" viewBox="0 0 32 32">
+          <g fill="#E0563F">
+            <rect class="blk" x="9" y="22" width="14" height="3" rx=".4"/>
+            <rect class="blk" x="11" y="15.2" width="10" height="6.8"/>
+            <path class="blk" d="M9 10h14v3l-2 2H11l-2-2z"/>
+            <rect class="blk" x="9" y="7" width="3" height="3"/>
+            <rect class="blk" x="14" y="7" width="4" height="3"/>
+            <rect class="blk" x="20" y="7" width="3" height="3"/>
+          </g>
+        </svg>
+        <div id="word">Rook</div>
+      </div>
+      <div id="tagline">Proof over prediction · powered by <b>IBM Bob</b></div>
+    </div>
+
+    <!-- S3 diagram -->
+    <div id="s3" class="plane hid">
+      <div class="panel" id="bobP">
+        <svg width="640" height="520"><rect class="stroke" x="1" y="1" width="638" height="518" rx="26" fill="rgba(38,38,36,.72)" stroke="#5a5852" stroke-width="2"/></svg>
+        <h4>IBM Bob</h4><div class="sub">13 agents · Bob Shell custom modes</div>
+        <div id="agents"></div>
+        <div class="verbs" id="bobV">Reads code. Proposes rules. Writes fixes.</div>
+      </div>
+      <div class="panel" id="engP">
+        <svg width="640" height="520"><rect class="stroke" x="1" y="1" width="638" height="518" rx="26" fill="rgba(38,38,36,.72)" stroke="#5a5852" stroke-width="2"/></svg>
+        <h4>Engine</h4><div class="sub">deterministic · no AI</div>
+        <div class="rows">
+          <div>Runs your real app<span>✓</span></div>
+          <div>Checks every rule, every step<span>✓</span></div>
+          <div>Shrinks the failure<span>✓</span></div>
+          <div>Replays it 10 / 10<span>✓</span></div>
+          <div>Verifies the fix<span>✓</span></div>
+        </div>
+      </div>
+      <svg id="flow" width="1920" height="1080">
+        <path id="fA" d="M820 420 C 900 360, 1020 360, 1100 420" fill="none" stroke="#6F6C64" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+        <path id="fB" d="M1100 600 C 1020 660, 900 660, 820 600" fill="none" stroke="#6F6C64" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      </svg>
+      <div class="flowlab" id="flA" style="left:902px;top:318px">rules →</div>
+      <div class="flowlab" id="flB" style="left:858px;top:664px">← counterexample</div>
+      <div id="stamp"><span>Only the engine decides <em>pass or fail.</em></span></div>
+    </div>
+
+    <!-- S4 real CLI -->
+    <div id="s4" class="plane hid">
+      <div id="term">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ttl">~/demo/shop-app — rook run</span></div>
+        <div id="screen"><div id="tbody"></div></div>
+      </div>
+      <div id="hole"></div>
+      <svg id="lockbox" width="1920" height="1080"><rect id="lockr" x="0" y="0" width="10" height="10" rx="14" fill="none" stroke="#6BD9A0" stroke-width="4"/></svg>
+      <div class="callout pgood" id="call1">✓ refunded total ≤ order total</div>
+      <div class="callout pbad" id="call2">✗ wrong rule · unticked by you</div>
+    </div>
+
+    <!-- S9 web -->
+    <div id="s9" class="plane hid">
+      <div id="webtag">Also on the web · rook-weld-six.vercel.app</div>
+      <div id="web">
+        <img src="web-home.png" alt="" style="position:absolute;left:0;top:0;width:1500px;height:840px">
+        <div id="webtxt" style="position:absolute;left:512px;top:731px;width:700px;height:44px;background:#2d2d2b;font-size:16px;line-height:44px;padding-left:15px;color:var(--ink)"><span id="webtype"></span><span id="webph" style="color:#8a877f">Describe what to check, or ask a question</span></div>
+        <div id="repochip" style="position:absolute;left:600px;top:692px;height:28px;padding:0 12px;border-radius:999px;background:#2f2f2d;font-size:14px;line-height:28px;opacity:0">⌂ tony19053000/shop-app</div>
+        <div class="menu" id="menu" style="left:600px;top:470px"><div>tony19053000/rook</div><div id="mshop">tony19053000/shop-app</div><div>tony19053000/billing-service</div><div>tony19053000/wallet-api</div></div>
+        <div class="rules" id="wrules" style="left:420px;right:120px;top:120px">
+          <div class="lab" style="margin-bottom:10px">Rules to check · approve before anything runs</div>
+          <div class="r"><span class="bx">✓</span>A refund never makes the refunded total exceed the order total</div>
+          <div class="r"><span class="bx">✓</span>Product stock never goes below zero</div>
+          <div class="r"><span class="bx off"></span><span style="color:var(--faint)">Cancelling a shipped order succeeds</span></div>
+        </div>
+        <div id="cursor" style="position:absolute;left:900px;top:420px;width:26px;height:26px;opacity:0"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#F0EEE6" stroke="#141312" stroke-width="1.5"/></svg></div>
+      </div>
+      <div id="beat"><span id="bt1">Connect GitHub</span><span id="bt2">Pick a repo</span><span id="bt3">Approve rules</span></div>
+    </div>
+
+    <!-- S9b numbers + safety -->
+    <div id="s9b" class="plane hid">
+      <div id="nums">
+        <div class="tile"><b><span class="flap" id="nf0"></span></b><span>IBM Bob agents<br>as Bob Shell custom modes</span></div>
+        <div class="tile"><b><span class="flap" id="nf1"></span></b><span>deterministic engine<br>decides pass or fail</span></div>
+        <div class="tile"><b><span class="flap" id="nf2"></span><small> / 10</small></b><span>replays before<br>a bug counts</span></div>
+        <div class="tile"><b><small>~</small><span class="flap" id="nf3"></span><small> / 40</small></b><span>Bobcoins for the whole build,<br>thanks to record / replay</span></div>
+      </div>
+      <div id="safe">
+        <div><i>✓</i>Your app runs in a Docker sandbox</div>
+        <div><i>✓</i>Bob's output is never executed</div>
+        <div><i>✓</i>Secrets never touch git</div>
+      </div>
+    </div>
+
+    <!-- S10 end -->
+    <div id="end" class="plane hid">
+      <svg class="glyph" viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>
+      <div class="l1" id="e1">Don't ask AI if your code is correct.</div>
+      <div class="l2" id="e2">Make the code prove it.</div>
+      <div class="links" id="elinks"><span>rook-weld-six.vercel.app</span><span>github.com/tony19053000/rook</span></div>
+      <div class="bob" id="ebob">Built with IBM Bob · 13 agents · ~14 of 40 Bobcoins</div>
+    </div>
+  </div>
+
+  <!-- foreground plane (parallax 1.25) -->
+  <div class="plane" id="fgp">
+    <div id="chips"></div>
+    <div id="acards"></div>
+    <div class="card hid" id="counter"><span class="lab">Engine · live search</span>
+      <div class="t"><small>sequences</small><b id="cseq">0</b></div>
+      <div class="t"><small>requests</small><b id="creq">0</b></div>
+    </div>
+    <div id="keycap">↵</div>
+    <div class="pill pbad" id="dock">✗ Rule broken · refunded_total ≤ total</div>
+    <div id="lower"><span class="bar2"></span><b>rook run</b><span>shop-app · Node/Express + SQLite · IBM Bob agents + the engine</span></div>
+  </div>
+
+  <div id="dim"></div>
+
+  <!-- overlay plane: proof moments over the dimmed footage -->
+  <div class="plane" id="ovp">
+    <div id="broken" class="hid"><div class="c1">Rule broken.</div><div class="c2">Rule broken.</div><div class="main">Rule broken.</div></div>
+    <div id="cx" class="plane hid">
+      <div id="accord"></div>
+      <div id="acclab"><span id="accA">shrinking <b id="accn">11</b> steps</span></div>
+      <div id="steps">
+        <div class="step"><small>1 · admin</small><b>create_product</b><span>price = 100</span></div>
+        <div class="step"><small>2 · customer</small><b>place_order</b><span>total = 100</span></div>
+        <div class="step"><small>3 · customer</small><b>cancel_order</b><span>refunds 100</span></div>
+        <div class="step last"><small>4 · admin</small><b>refund_order</b><span>amount = 100</span></div>
+      </div>
+      <div id="ledger2">
+        <div class="cell"><small>Order total</small><b>100</b></div>
+        <div class="cell"><small>Refunded</small><b style="color:var(--bad)" id="ref2">0</b></div>
+        <div class="cell"><small>Rule</small><b style="font-size:34px;line-height:2.1">refunded ≤ total</b></div>
+      </div>
+      <div id="dots10"></div>
+      <div id="replay"><span>✓ Replayed 10 / 10 · a real bug, not a guess</span></div>
+    </div>
+    <div id="diag" class="hid">
+      <div id="loc"><small>Detective · root cause</small>src/routes/orders.js : 264</div>
+      <div id="why">The refund is checked against the full order total, not what is still refundable.</div>
+      <div id="diff">
+        <div class="ctx">@@ router.post('/:id/refund') @@</div>
+        <div class="ctx">   const numAmount = Number(req.body.amount);</div>
+        <div class="dm">-  if (numAmount &gt; order.total) {</div>
+        <div class="dp">+  if (numAmount &gt; order.total - order.refundedTotal) {<i class="scan"></i></div>
+        <div class="ctx">     return res.status(400).json({ error: 'refund too large' });</div>
+      </div>
+      <div id="revs"><span class="pill pgood">✓ Diagnosis Reviewer</span><span class="pill pgood">✓ Surgeon · regression test first</span><span class="pill pgood">✓ Fix Reviewer</span></div>
+    </div>
+    <div id="ver" class="hid">
+      <div id="gbloom"></div>
+      <div class="lab">Verification · decided by the engine</div>
+      <div id="checks">
+        <div class="check"><span class="n">1</span><b>Exact replay</b><small>rule holds · 10 / 10</small><span class="tick">✓</span></div>
+        <div class="check"><span class="n">2</span><b>Project tests</b><small>npm test</small><span class="tick">✓</span></div>
+        <div class="check"><span class="n">3</span><b>New regression test</b><small>fails before · passes after</small><span class="tick">✓</span></div>
+        <div class="check"><span class="n">4</span><b>Fresh search</b><small>new seed · no violation</small><span class="tick">✓</span></div>
+      </div>
+      <div id="verdict">✓ Fix verified</div>
+      <div id="prcard"><div><span>Pull request</span><span class="mono">rook/fix-cx-001</span><span style="color:var(--muted)">with the evidence attached</span></div></div>
+    </div>
+  </div>
+
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div id="flash"></div>
+  <div id="black"></div>
+  <div id="vig"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div id="cap"><span id="capt"></span></div>
+</div></div>
+
+<div id="ui"><button id="play" type="button">Play</button><input id="scrub" type="range" min="0" max="170" step="0.05" value="0" aria-label="Timeline"><span id="clock">0:00</span><button id="capbtn" type="button">Captions on</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+boot();
+
+function boot(){
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+if (params.has("render")) document.body.classList.add("render");
+if (params.get("captions") === "0") document.body.classList.add("nocap");
+function fit(){ const s = Math.min(innerWidth / 1920, innerHeight / 1080); $("#stage").style.transform = `scale(${s})`; }
+addEventListener("resize", fit); fit();
+
+const tl = gsap.timeline({ paused: true });
+const EXPO = "expo.out", IO = "power2.inOut", SPR = "back.out(1.9)", ELA = "elastic.out(1,0.45)";
+const FPS = 30;
+const SFX = [], sfx = (t, k, d = 0) => SFX.push([+t.toFixed(3), k, d]);
+const show = (sel, at) => tl.set(sel, { visibility: "visible" }, at);
+const hide = (sel, at) => tl.set(sel, { visibility: "hidden" }, at);
+const P = { nums: [0, 0, 0, 0], cmd: 0, repo: 0, acc: 0, shat: 0, packets: 0, glitch: 0, fglitch: 0, seq: 0, req: 0, flap1: 0, ref2: 0, typed: [0, 0, 0], web: 0, dust: 1 };
+
+/* seeded random */
+function rng(seed){ let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const hash = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return (h ^ (h >>> 16)) / 4294967296; };
+
+/* ---------- kinetic type ---------- */
+function split(el, by = "ch"){
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        if (by === "wd") { const s = document.createElement("span"); s.className = "wd"; s.textContent = w; frag.appendChild(s); return; }
+        const wrap = document.createElement("span"); wrap.style.whiteSpace = "nowrap"; wrap.style.display = "inline-block";
+        [...w].forEach(c => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; wrap.appendChild(s); });
+        frag.appendChild(wrap);
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && !n.classList.contains("ch")) walk(n);
+  });
+  walk(el);
+  return [...el.querySelectorAll(by === "wd" ? ".wd" : ".ch")];
+}
+function kin(sel, at, o = {}){
+  const els = typeof sel === "string" ? $$(sel) : sel;
+  const parts = els.flatMap(e => e.querySelector(".ch,.wd") ? [...e.querySelectorAll(".ch,.wd")] : split(e, o.by || "ch"));
+  tl.fromTo(parts, { opacity: 0, y: o.y ?? 50, filter: `blur(${o.blur ?? 14}px)`, rotateX: o.rx ?? 0 },
+    { opacity: 1, y: 0, filter: "blur(0px)", rotateX: 0, duration: o.dur ?? .8, ease: EXPO, stagger: o.st ?? .032 }, at);
+  return parts;
+}
+function kout(sel, at, o = {}){
+  const els = typeof sel === "string" ? $$(sel) : sel;
+  const parts = els.flatMap(e => [...e.querySelectorAll(".ch,.wd")]);
+  tl.to(parts.length ? parts : els, { opacity: 0, y: o.y ?? -40, filter: `blur(${o.blur ?? 10}px)`, duration: o.dur ?? .45, ease: "power2.in", stagger: o.st ?? .012 }, at);
+}
+function drawStroke(path, at, dur, ease = "power2.inOut"){
+  const el = typeof path === "string" ? $(path) : path; const L = el.getTotalLength();
+  tl.fromTo(el, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: dur, ease }, at);
+}
+
+/* ---------- camera: one plane, 3 depth layers ---------- */
+const CAM = { x: 960, y: 540, s: 1, r: 0, shake: 0 }, VIEW = { x: 960, y: 540, s: 1 };
+const toStage = (x, y) => [960 + (x - VIEW.x) * VIEW.s, 540 + (y - VIEW.y) * VIEW.s];
+function cam(at, x, y, s, dur = 1.2, ease = IO){ tl.to(CAM, { x, y, s, duration: dur, ease }, at); }
+function applyCam(t){
+  const dx = Math.sin(t * .23) * 12 + Math.sin(t * .61) * 4, dy = Math.cos(t * .17) * 8, dr = Math.sin(t * .11) * .18;
+  const sh = CAM.shake ? (hash(Math.floor(t * FPS), 7) - .5) * CAM.shake : 0, sv = CAM.shake ? (hash(Math.floor(t * FPS), 9) - .5) * CAM.shake : 0;
+  const layer = (el, d) => {
+    const s = 1 + (CAM.s - 1) * d, x = 960 + (CAM.x + dx + sh - 960) * d, y = 540 + (CAM.y + dy + sv - 540) * d;
+    el.style.transform = `translate(960px,540px) rotate(${(CAM.r + dr) * d}deg) scale(${s}) translate(${-x}px,${-y}px)`;
+  };
+  layer($("#mid"), 1); layer($("#fgp"), 1.22); layer($("#ovp"), 1);
+  VIEW.s = CAM.s; VIEW.x = CAM.x + dx + sh; VIEW.y = CAM.y + dy + sv;
+  BG.cx = 960 + (CAM.x + dx - 960) * .35; BG.cy = 540 + (CAM.y + dy - 540) * .35; BG.s = 1 + (CAM.s - 1) * .3;
+}
+
+/* ---------- background canvas: blooms + drifting dot field ---------- */
+const BG = { cx: 960, cy: 540, s: 1, red: 1, green: 1, hue: 0 };
+const bgc = $("#bg").getContext("2d");
+const DOTS = (() => { const r = rng(11); return Array.from({ length: 170 }, () => ({ x: r() * 2600 - 340, y: r() * 1700 - 310, z: .3 + r() * .7, a: .05 + r() * .12 })); })();
+function drawBg(t){
+  bgc.setTransform(1, 0, 0, 1, 0, 0); bgc.fillStyle = "#1A1918"; bgc.fillRect(0, 0, 1920, 1080);
+  const bl = (x, y, r, c, a) => { const g = bgc.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); bgc.fillStyle = g; bgc.fillRect(0, 0, 1920, 1080); };
+  const ox = 960 - BG.cx, oy = 540 - BG.cy;
+  bl(1450 + Math.sin(t * .13) * 160 + ox * .6, 170 + Math.cos(t * .1) * 90 + oy * .6, 900, "224,86,63", .13 * BG.red);
+  bl(260 + Math.cos(t * .09) * 140 + ox * .4, 930 + Math.sin(t * .12) * 80 + oy * .4, 800, "107,217,160", .08 * BG.green);
+  for (const d of DOTS) {
+    const x = ((d.x + ox * d.z * 1.4 + t * 6 * d.z) % 2600 + 2600) % 2600 - 340, y = ((d.y + oy * d.z * 1.4 - t * 3 * d.z) % 1700 + 1700) % 1700 - 310;
+    const sx = 960 + (x - 960) * BG.s, sy = 540 + (y - 540) * BG.s;
+    bgc.fillStyle = `rgba(240,238,230,${d.a})`; bgc.beginPath(); bgc.arc(sx, sy, 1.2 + d.z * 1.6, 0, 6.283); bgc.fill();
+  }
+}
+
+/* ---------- grain ---------- */
+const grc = $("#grain").getContext("2d");
+const GRAIN = Array.from({ length: 8 }, (_, k) => { const c = document.createElement("canvas"); c.width = 960; c.height = 540; const x = c.getContext("2d"), im = x.createImageData(960, 540), r = rng(k + 3);
+  for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; });
+function drawGrain(t){ grc.drawImage(GRAIN[Math.floor(t * FPS) % 8], 0, 0); }
+
+/* ---------- fx canvas: dust, shatter particles, packets, sparks ---------- */
+const fxc = $("#fx").getContext("2d");
+const DUST = (() => { const r = rng(5); return Array.from({ length: 60 }, () => ({ x: r() * 1920, y: r() * 1080, z: r(), p: r() * 6.28 })); })();
+function textPoints(lines, step){
+  const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
+  lines.forEach(([txt, font, px, py, align]) => { x.font = font; x.textAlign = align || "left"; x.fillText(txt, px, py); });
+  const d = x.getImageData(0, 0, 1920, 1080).data, pts = [];
+  for (let y = 0; y < 1080; y += step) for (let xx = 0; xx < 1920; xx += step) if (d[(y * 1920 + xx) * 4 + 3] > 128) pts.push([xx, y]);
+  return pts;
+}
+let SHAT = null;
+function buildShatter(){
+  const from = textPoints([["₹100", "500 84px 'IBM Plex Mono'", 555, 760], ["₹200", "500 84px 'IBM Plex Mono'", 935, 760],
+    ["POST /orders/7/refund", "44px 'IBM Plex Mono'", 520, 510]], 5);
+  const to = textPoints([["AI reviewers guess.", "400 150px Newsreader", 960, 540, "center"]], 5);
+  const r = rng(21), n = Math.max(from.length, to.length);
+  SHAT = Array.from({ length: n }, (_, i) => { const a = from[i % from.length], b = to[Math.floor(r() * to.length)];
+    return { ax: a[0], ay: a[1], bx: b[0], by: b[1], vx: (r() - .5) * 900, vy: -200 - r() * 700, d: r() * .25, red: a[0] > 910 && a[1] > 680 }; });
+}
+function drawFx(t){
+  fxc.clearRect(0, 0, 1920, 1080);
+  if (P.dust > 0) for (const d of DUST) {
+    const x = (d.x + t * (8 + d.z * 22) + (CAM.x - 960) * -.6 * d.z + 2000) % 1960 - 20, y = (d.y - t * (5 + d.z * 9) + Math.sin(t * .7 + d.p) * 14 + 2200) % 1100 - 10;
+    fxc.fillStyle = `rgba(240,238,230,${(.05 + d.z * .12) * P.dust})`; fxc.beginPath(); fxc.arc(x, y, .8 + d.z * 2.2, 0, 6.283); fxc.fill();
+  }
+  if (P.shat > 0 && P.shat < 1 && SHAT) {
+    const p = P.shat;
+    for (const s of SHAT) {
+      const q = Math.min(1, Math.max(0, (p - s.d) / (1 - s.d))), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+      const bump = Math.sin(q * Math.PI);
+      const x = s.ax + (s.bx - s.ax) * e + s.vx * bump * .5, y = s.ay + (s.by - s.ay) * e + s.vy * bump * .5;
+      const a = q > .85 ? (1 - q) / .15 : 1;
+      fxc.fillStyle = s.red && q < .5 ? `rgba(255,140,131,${a})` : `rgba(240,238,230,${a * .95})`;
+      fxc.fillRect(x, y, 3.2, 3.2);
+    }
+  }
+  if (P.packets > 0) {
+    for (const [id, col, off] of [["#fA", "224,86,63", 0], ["#fB", "107,217,160", .5]]) {
+      const path = $(id), L = path.getTotalLength();
+      for (let k = 0; k < 2; k++) {
+        const q = ((t * .55 + off + k * .5) % 1);
+        const pt = path.getPointAtLength(q * L), [x, y] = toStage(pt.x, pt.y);
+        const g = fxc.createRadialGradient(x, y, 0, x, y, 34); g.addColorStop(0, `rgba(${col},${.9 * P.packets})`); g.addColorStop(1, `rgba(${col},0)`);
+        fxc.fillStyle = g; fxc.beginPath(); fxc.arc(x, y, 34, 0, 6.283); fxc.fill();
+        fxc.fillStyle = `rgba(255,255,255,${P.packets})`; fxc.beginPath(); fxc.arc(x, y, 5, 0, 6.283); fxc.fill();
+      }
+    }
+  }
+  for (const b of BURSTS) {
+    const q = (t - b.t) / b.d; if (q < 0 || q > 1) continue;
+    const r = rng(b.seed);
+    for (let i = 0; i < b.n; i++) {
+      const ang = r() * 6.283, sp = b.sp * (.3 + r() * .7), e = 1 - Math.pow(1 - q, 3);
+      const [bx, by] = toStage(b.x, b.y);
+      const x = bx + Math.cos(ang) * sp * e * VIEW.s, y = by + (Math.sin(ang) * sp * e + q * q * b.g) * VIEW.s;
+      fxc.fillStyle = `rgba(${b.c},${(1 - q) * .9})`; fxc.fillRect(x, y, b.sz, b.sz);
+    }
+  }
+}
+const BURSTS = [];
+function burst(t, x, y, c, o = {}){ BURSTS.push({ t, x, y, c, d: o.d ?? .9, n: o.n ?? 70, sp: o.sp ?? 380, g: o.g ?? 160, sz: o.sz ?? 4, seed: Math.floor(t * 100 + x) }); }
+
+/* ---------- blinking eyes (deterministic) ---------- */
+function blinkAll(t){
+  $$(".blob").forEach((b, i) => {
+    const per = 2.6 + (i % 5) * .45, ph = (t + i * .73) % per, open = ph < .12 ? Math.abs(ph - .06) / .06 : 1;
+    const look = Math.sin(t * .9 + i) * 2.5;
+    b.querySelectorAll(".eye").forEach(e => { e.style.transform = `translateX(${look}px) scaleY(${Math.max(.08, open)})`; });
+  });
+}
+const blob = (c, size) => `<div class="blob${size ? " " + size : ""}" style="background:${c}"><i class="eye l"></i><i class="eye r"></i></div>`;
+
+/* ---------- split-flap counter ---------- */
+function flapInit(el, n){ el.innerHTML = Array.from({ length: n }, () => "<i>0</i>").join(""); }
+function flapSet(el, v, steps){
+  const cells = [...el.children], n = cells.length;
+  const k = Math.min(steps.length - 1, Math.floor(v)), frac = v - Math.floor(v), val = steps[Math.max(0, k)];
+  const prev = steps[Math.max(0, k - 1)], str = String(val).padStart(n, " "), pstr = String(prev).padStart(n, " ");
+  cells.forEach((c, i) => {
+    c.textContent = str[i] === " " ? "" : str[i]; c.style.visibility = str[i] === " " ? "hidden" : "visible";
+    const flipping = k > 0 && str[i] !== pstr[i] && frac < .35 && v < steps.length;
+    c.style.transform = flipping ? `rotateX(${(1 - frac / .35) * -80}deg)` : "none";
+  });
+}
+
+/* ================= SCENE 1 · cold open (0–13) ================= */
+const CALLS = [["POST", " /orders", " { total: 100 }"], ["POST", " /orders/7/cancel", ""], ["POST", " /orders/7/refund", " { amount: 100 }"]];
+function renderCall(i, n){
+  const [v, p, b] = CALLS[i], full = v + p + b, s = full.slice(0, n);
+  const vv = s.slice(0, v.length), pp = s.slice(v.length, v.length + p.length), bb = s.slice(v.length + p.length);
+  const caret = (n < full.length && n > 0) || (i === 0 && n === 0 && T_NOW < .7 && (T_NOW * 2.5 % 1) < .6) ? '<span class="caret"></span>' : "";
+  $("#k" + i).innerHTML = `<span class="verb">${vv}</span>${pp}<span style="color:var(--muted)">${bb}</span>${caret}`;
+}
+show("#s1", 0);
+cam(0, 960, 540, 1, 0);
+tl.fromTo(CAM, { s: 1.0 }, { s: 1.14, x: 1000, y: 560, duration: 8.6, ease: "sine.inOut" }, .2);
+[[.7, 1.1], [2.5, .9], [4.1, 1.2]].forEach(([at, d], i) => {
+  const len = CALLS[i].join("").length;
+  tl.to(P.typed, { [i]: len, duration: d, ease: "none" }, at); sfx(at, "keys", d); sfx(at + d + .15, "pop");
+  tl.to(`#c${i}`, { scale: 1, duration: .55, ease: "back.out(3)" }, at + d + .15);
+  tl.to(`#m${i}`, { opacity: 1, duration: .3 }, at + d + .3);
+});
+tl.fromTo("#ledger", { y: 120, opacity: 0, filter: "blur(16px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 1, ease: EXPO }, 5.9);
+flapInit($("#flap1"), 3);
+const FLAP_STEPS = [0, 20, 40, 60, 80, 100, 100, 120, 140, 160, 180, 200];
+tl.to(P, { flap1: 5.99, duration: 1.1, ease: "none" }, 6.5); sfx(6.5, "flap", 1.1); sfx(5.9, "swipe");
+tl.to(P, { flap1: 11.99, duration: 1.1, ease: "none" }, 8.0); sfx(8.0, "flap", 1.1); sfx(9.0, "whoosh"); sfx(9.1, "swipe"); sfx(10.0, "blip"); sfx(10.9, "glitch"); sfx(11.45, "glitch");
+tl.set("#refb", { color: "#FF8C83" }, 8.9);
+tl.fromTo("#lc2", { boxShadow: "0 0 0 0 rgba(255,140,131,0)" }, { boxShadow: "0 0 0 3px rgba(255,140,131,.8)", duration: .3 }, 9.0);
+drawStroke("#ulp", 9.1, .5, "power3.out");
+tl.to("#dim", { opacity: .35, duration: .8 }, 9.0);
+cam(9.0, 920, 720, 1.38, 1.3, "power3.inOut");
+tl.fromTo("#badge", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: .6, ease: EXPO }, 10.0);
+tl.to(P, { fglitch: 1, duration: .05 }, 10.9); tl.to(P, { fglitch: 0, duration: .05 }, 11.25);
+tl.to(P, { fglitch: 1, duration: .05 }, 11.45); tl.to(P, { fglitch: 0, duration: .05 }, 11.6);
+tl.to("#dim", { opacity: 0, duration: .6 }, 11.9);
+/* shatter → S2 */
+tl.to(["#ledger", "#s1 .calls", "#uline"], { opacity: 0, duration: .12 }, 12.2);
+tl.to("#badge", { opacity: 0, duration: .3 }, 12.1);
+tl.to(P, { shat: .999, duration: 2.1, ease: "none" }, 12.2); sfx(12.2, "shatter"); sfx(12.9, "whoosh");
+cam(12.2, 960, 540, 1, 1.6, "power3.inOut");
+hide("#s1", 12.4);
+
+/* ================= SCENE 2 · thesis (13–27) ================= */
+show("#s2", 12.3);
+tl.set("#lineB", { rotateX: 90, opacity: 0 }, 0);
+tl.fromTo("#lineA", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: .4 }, 14.0);
+["#b1", "#b2", "#b3", "#b4"].forEach((b, i) => {
+  const depth = [.75, 1.1, 1.3, .85][i];
+  tl.fromTo(b, { opacity: 0, scale: .6 * depth, y: 40, filter: `blur(${i % 2 ? 0 : 3}px)` }, { opacity: .95, scale: depth, y: 0, duration: .7, ease: SPR }, 14.6 + i * .45);
+  tl.to(b, { y: -60 - i * 20, x: (i % 2 ? 40 : -40), duration: 4.5, ease: "none" }, 14.6 + i * .45);
+  tl.to(b, { opacity: 0, filter: "blur(14px)", duration: .6 }, 17.7 + i * .1); sfx(14.6 + i * .45, "blip");
+});
+cam(14.2, 960, 520, 1.06, 4, "sine.inOut");
+drawStroke("#penp", 17.3, .45, "power3.out"); sfx(17.3, "swipe"); sfx(18.4, "whoosh"); sfx(18.95, "pop");
+tl.set("#pen", { opacity: 1 }, 17.2);
+tl.to("#lineA .gs", { opacity: .35, duration: .3 }, 17.7);
+tl.to("#lineA", { rotateX: -90, opacity: 0, duration: .4, ease: "power2.in" }, 18.4);
+tl.to("#pen", { rotateX: -90, opacity: 0, transformOrigin: "50% 48%", duration: .4, ease: "power2.in" }, 18.4);
+tl.to("#lineB", { rotateX: 0, opacity: 1, duration: .8, ease: "back.out(1.6)" }, 18.8);
+burst(19.05, 1180, 470, "224,86,63", { n: 80, sp: 460, g: 60 });
+cam(18.8, 1030, 520, 1.12, 2, "power3.out");
+tl.to("#lineB em", { textShadow: "0 0 50px rgba(224,86,63,.6)", duration: .5, yoyo: true, repeat: 1 }, 19.2);
+/* hard cut to black, then the logo */
+tl.set("#black", { opacity: 1 }, 20.6); sfx(20.6, "cut");
+hide("#s2", 20.6);
+show("#s2b", 20.6);
+cam(20.6, 960, 540, 1, 0);
+tl.set("#black", { opacity: 0 }, 20.95);
+const blks = $$("#glyph .blk");
+[0, 1, 2, 3, 4, 5].forEach(i => sfx(21.0 + i * .14 + (i > 2 ? (i - 3) * .03 : 0) + .3, "thock"));
+sfx(21.8, "shimmer");
+[0, 1, 2, 3, 4, 5].forEach((i) => tl.fromTo(blks[i], { y: -26, opacity: 0, scaleY: 1.4, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, scaleY: 1, duration: .75, ease: "bounce.out" }, 21.0 + i * .14 + (i > 2 ? (i - 3) * .03 : 0)));
+tl.to("#bloom", { opacity: 1, duration: 1.2, ease: "power2.out" }, 21.4);
+kin("#word", 21.7, { st: .07, y: 70, blur: 20, dur: 1 });
+kin("#tagline", 22.9, { by: "wd", st: .07, y: 26, blur: 8 });
+tl.fromTo("#glyph", { rotate: -8 }, { rotate: 0, duration: 1.2, ease: ELA }, 21.0);
+tl.fromTo(CAM, { s: 1.06 }, { s: 1, duration: 4, ease: "sine.out" }, 21.0);
+burst(21.9, 710, 470, "224,86,63", { n: 60, sp: 300 });
+
+/* ================= SCENE 3 · how it works (27–40) ================= */
+tl.to(["#word", "#tagline", "#bloom"], { opacity: 0, filter: "blur(8px)", duration: .5, ease: "power2.in" }, 26.0);
+tl.to("#glyph", { x: 330, y: 0, scale: .55, duration: .9, ease: "power3.inOut" }, 26.0);
+tl.to("#glyph", { y: -300, scale: .38, duration: .8, ease: "power3.inOut" }, 26.8);
+show("#s3", 26.6);
+cam(26.6, 960, 560, .92, 0);
+cam(26.6, 960, 540, 1, 3, "power2.out");
+$$("#s3 .stroke").forEach((r, i) => { r.setAttribute("pathLength", "1"); tl.fromTo(r, { strokeDasharray: "1 1", strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, fillOpacity: 1, duration: 1.1, ease: "power2.inOut" }, 26.8 + i * .25); });
+kin("#bobP h4", 27.3, { st: .05, y: 40 });
+kin("#bobP .sub", 27.6, { by: "wd", st: .05, y: 16, blur: 6 });
+const AG = [["Scout", "#5EC8B8"], ["Mechanic", "#F0A060"], ["Mapper", "#7FB2F0"], ["Lawmaker", "#C98BF0"], ["Rule Critic", "#F08BB8"], ["Detective", "#A98BF0"], ["Diagnosis Reviewer", "#8BB8F0"], ["Surgeon", "#6BD9A0"], ["Fix Reviewer", "#9ED98B"], ["Guide", "#E9C46A"], ["Explainer", "#F0C38B"], ["Scribe", "#B8B0A0"], ["Coordinator", "#E0563F"]];
+$("#agents").innerHTML = AG.map(([n, c]) => blob(c)).join("");
+sfx(26.0, "whoosh"); for (let i = 0; i < 13; i++) sfx(27.95 + i * .06, "blip");
+tl.fromTo("#agents .blob", { scale: 0, y: 30 }, { scale: 1, y: 0, duration: .8, ease: ELA, stagger: .06 }, 27.9);
+tl.to("#agents .blob", { y: -8, duration: .3, yoyo: true, repeat: 1, ease: "sine.inOut", stagger: { each: .05, from: "start" } }, 29.2);
+kin("#bobV", 29.3, { by: "wd", st: .09, y: 20, blur: 8 });
+kin("#engP h4", 28.4, { st: .05, y: 40 });
+kin("#engP .sub", 28.7, { by: "wd", st: .05, y: 16, blur: 6 });
+$$("#engP .rows div").forEach((d, i) => {
+  tl.fromTo(d, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .5, ease: EXPO }, 29.6 + i * .32);
+  tl.fromTo(d.querySelector("span"), { scale: 0 }, { scale: 1, duration: .45, ease: "back.out(3)" }, 29.9 + i * .32); sfx(29.95 + i * .32, "tick");
+});
+drawStroke("#fA", 30.2, .7); drawStroke("#fB", 30.6, .7);
+tl.set(["#fA", "#fB"], { strokeDasharray: "2 10" }, 31.35);
+tl.fromTo("#flA", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 }, 30.7);
+tl.fromTo("#flB", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: .4 }, 31.1);
+tl.to(P, { packets: 1, duration: .4 }, 30.9);
+cam(31.0, 1040, 540, 1.04, 3.5, "sine.inOut");
+cam(34.6, 960, 600, 1.0, .5, "power3.out");
+tl.fromTo("#stamp span", { scale: 2.6, opacity: 0, rotate: -9 }, { scale: 1, opacity: 1, rotate: -2.5, duration: .38, ease: "power4.in" }, 34.9);
+tl.to(CAM, { shake: 26, duration: .02 }, 35.28); tl.to(CAM, { shake: 0, duration: .5, ease: "power2.out" }, 35.3);
+burst(35.28, 960, 880, "240,238,230", { n: 90, sp: 520, g: 90, sz: 3 }); sfx(35.25, "thud"); sfx(38.4, "whoosh");
+tl.to("#engP svg rect", { stroke: "#E0563F", duration: .3 }, 35.3);
+/* fold away, fly into the terminal */
+tl.to(P, { packets: 0, duration: .3 }, 38.4);
+tl.to("#bobP", { rotateY: 70, x: -500, opacity: 0, duration: .8, ease: "power3.in", transformPerspective: 1200 }, 38.4);
+tl.to("#engP", { rotateY: -70, x: 500, opacity: 0, duration: .8, ease: "power3.in", transformPerspective: 1200 }, 38.4);
+tl.to(["#stamp", "#flow", "#flA", "#flB", "#glyph"], { opacity: 0, scale: .8, duration: .5, ease: "power2.in" }, 38.3);
+hide("#s3", 39.3); hide("#s2b", 39.3);
+
+/* ================= SCENE 4 · the CLI run (animated terminal, the TUI's own copy) ================= */
+const T0 = 39.0, R = x => T0 + x;
+const LH = 34, VIS = 22, PADT = 20, PADL = 34, TB = $("#tbody");
+let nL = 0, scrolled = 0;
+/* one transcript line; the log scrolls like the TUI once it is full */
+function tline(t, html, cls = ""){
+  const el = document.createElement("div"); el.className = "tl " + cls; el.innerHTML = html; TB.appendChild(el);
+  const i = nL++;
+  tl.fromTo(el, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .28, ease: EXPO }, t);
+  if (nL - scrolled > VIS) { scrolled = nL - VIS; tl.to(TB, { y: -scrolled * LH, duration: .3, ease: "power2.out" }, t); }
+  return { el, i };
+}
+/* stage box around transcript lines a..b (valid until the log scrolls again) */
+const lineBox = (a, b, x1 = 1372) => [240 + PADL - 12, 156 + PADT + (a - scrolled) * LH - 4, 240 + PADL + x1, 156 + PADT + (b - scrolled + 1) * LH + 4];
+/* an agent row: spinner + what it is doing, then ✓ + its summary */
+function agent(t0, t1, name, color, doing, done, subs = []){
+  const r = tline(t0, `${blob(color, "xs")}<b style="color:${color}">${name}</b><span class="spin y"></span><span class="a1 mut">${doing}</span><span class="a2" style="display:none"><span class="g ok">✓</span> ${done}</span>`);
+  subs.forEach(([dt, s]) => tline(t0 + dt, `<span class="fnt">  ⎿ ${s}</span>`));
+  tl.set(r.el.querySelectorAll(".spin,.a1"), { display: "none" }, t1);
+  tl.set(r.el.querySelector(".a2"), { display: "inline" }, t1);
+  tl.fromTo(r.el.querySelector(".ok"), { scale: 0 }, { scale: 1, duration: .4, ease: "back.out(3)" }, t1);
+  tl.fromTo(r.el, { backgroundColor: "rgba(107,217,160,0)" }, { backgroundColor: "rgba(107,217,160,.12)", duration: .15, yoyo: true, repeat: 1 }, t1);
+  tl.fromTo(r.el.querySelector(".blob"), { scale: 0 }, { scale: 1, duration: .6, ease: ELA }, t0);
+  sfx(t1, "tick");
+  return r;
+}
+const LOCK = $("#lockr");
+/* proof moment: camera push, everything else dims, an outline traces the box, one glow pulse */
+function lockOn(at, box, color, hold, zoom, dx = 0){
+  const [x0, y0, x1, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  cam(at, cx + dx, cy, zoom, 1.1, "power3.inOut"); sfx(at, "whoosh"); sfx(at + .6, "swipe");
+  tl.set("#hole", { left: x0 - 10, top: y0 - 10, width: x1 - x0 + 20, height: y1 - y0 + 20 }, at);
+  tl.to("#hole", { boxShadow: "0 0 0 4000px rgba(10,9,9,.6)", duration: .6 }, at);
+  tl.set(LOCK, { attr: { x: x0 - 10, y: y0 - 10, width: x1 - x0 + 20, height: y1 - y0 + 20 }, stroke: color, opacity: 1 }, at);
+  const per = 2 * (x1 - x0 + y1 - y0 + 40);
+  tl.fromTo(LOCK, { strokeDasharray: `${per} ${per}`, strokeDashoffset: per }, { strokeDashoffset: 0, duration: .8, ease: "power2.inOut" }, at + .6);
+  tl.fromTo(LOCK, { filter: `drop-shadow(0 0 0px ${color})` }, { filter: `drop-shadow(0 0 18px ${color})`, duration: .4, yoyo: true, repeat: 1 }, at + 1.3);
+  tl.to(LOCK, { opacity: 0, duration: .4 }, at + hold);
+  tl.to("#hole", { boxShadow: "0 0 0 4000px rgba(10,9,9,0)", duration: .6 }, at + hold);
+  cam(at + hold, 1000, 540, 1, 1, IO);
+}
+
+show("#s4", T0); sfx(T0, "whoosh");
+tl.fromTo("#term", { scale: .32, rotateX: 28, y: 260, opacity: 0, filter: "blur(18px)", transformPerspective: 1600 }, { scale: 1, rotateX: 0, y: 0, opacity: 1, filter: "blur(0px)", duration: 1.5, ease: "expo.out" }, T0);
+cam(T0, 960, 540, 1, 0);
+tl.fromTo("#lower", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: .7, ease: EXPO }, R(1.2));
+tl.to("#lower", { opacity: 0, duration: .5 }, R(9));
+
+tline(R(.6), `<span class="fnt">rook 0.1 · IBM Bob · 13 agents · deterministic engine</span>`);
+tline(R(.9), `<span class="ps">$</span><span id="cmd"></span><span class="cursor" id="cur"></span>`);
+tl.to(P, { cmd: 1, duration: 1.8, ease: "none" }, R(1.0)); sfx(R(1.0), "keys", 1.8); sfx(R(2.95), "key");
+tline(R(3.2), `<span class="fnt">Run started · shop-app</span>`);
+tline(R(3.5), `<span class="fnt">  ⎿ working on a copy · your repo is never touched</span>`);
+
+/* UNDERSTAND + RULES: agents, each with a character card beside the terminal */
+const AGROWS = [
+  [4.0, 6.4, "Scout", "#5EC8B8", "94,200,184", "reads the repo", "reading the repo", "Node 22 · Express + SQLite · a store with products, orders, refunds", [[.5, "package.json · src/server.js · src/routes/*.js · tests/"]]],
+  [6.8, 9.2, "Mechanic", "#F0A060", "240,160,96", "starts it in a Docker sandbox", "starting the app in a Docker sandbox", "App running (docker) · GET /health → 200", [[.5, "docker build · npm ci · no secrets inside"]]],
+  [9.6, 12.2, "Mapper", "#7FB2F0", "127,178,240", "turns the API into actions", "mapping the API", "Found 9 actions: create_product  place_order  cancel_order  refund_order …", [[.5, "dry-running every action on the sandbox"]]],
+  [12.6, 15.2, "Lawmaker", "#C98BF0", "201,139,240", "proposes rules from the code", "reading the business logic", "5 rules proposed from the code", []],
+  [15.6, 17.6, "Rule Critic", "#F08BB8", "240,139,184", "throws out weak rules", "challenging each rule", "kept 3 · dropped 2 (vague or untestable)", []],
+];
+AGROWS.forEach(([a, b, name, color, , , doing, done, subs]) => agent(R(a), R(b), name, color, doing, done, subs));
+$("#acards").innerHTML = AGROWS.map(([, , n, c, , job], i) => `<div class="acard" id="ac${i}" style="top:${170 + i * 124}px;opacity:0">${blob(c)}<div><b style="color:${c}">${n}</b><span>${job}</span></div></div>`).join("");
+$("#chips").innerHTML = AGROWS.map(([, , n, c], i) => `<div class="achip" id="ah${i}" style="opacity:0">${blob(c, "sm")}<span style="color:${c}">${n}</span></div>`).join("");
+cam(R(.8), 760, 300, 1.3, 1.2, "power3.inOut"); /* read the command */
+cam(R(3.6), 1130, 540, 1.0, 1, IO); /* make room on the right for the cards */
+AGROWS.forEach(([a, , , , rgb], i) => {
+  const at = R(a);
+  tl.fromTo(`#ac${i}`, { opacity: 0, x: 120, scale: .6, rotate: 6 }, { opacity: 1, x: 0, scale: 1, rotate: 0, duration: .8, ease: SPR }, at);
+  tl.fromTo(`#ac${i} .blob`, { scale: 0 }, { scale: 1, duration: .9, ease: ELA }, at + .05);
+  tl.to(`#ac${i} .blob`, { y: -10, duration: .22, yoyo: true, repeat: 3, ease: "sine.inOut" }, at + .7);
+  burst(at + .1, 1560, 205 + i * 124, rgb, { n: 26, sp: 150, g: 40, sz: 3, d: .6 }); sfx(at, "pop");
+});
+const tCol = R(18.0); sfx(tCol, "whoosh");
+AGROWS.forEach((_, i) => {
+  tl.to(`#ac${i}`, { opacity: 0, scale: .4, x: -900 + i * 60, y: -140 - i * 124, duration: .6, ease: "power3.in" }, tCol + i * .06);
+  tl.fromTo(`#ah${i}`, { opacity: 0, y: -20, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: SPR }, tCol + .45 + i * .06);
+});
+cam(tCol, 1000, 540, 1, 1, IO);
+
+/* APPROVE: the human unticks a wrong rule */
+const rh = tline(R(18.6), `<span class="y">◆</span> These rules should always be true:`);
+const RULES = [["A refund never makes the refunded total exceed the order total", "src/routes/orders.js"], ["Product stock never goes below zero", "src/routes/products.js"], ["Cancelling a shipped order succeeds", "src/routes/orders.js"]];
+const rrows = RULES.map(([txt, src], i) => tline(R(18.9 + i * .2), `  <span class="cb on">✓</span><span>${i + 1}  ${txt}</span><span class="fnt">${src}</span>`));
+const rq = tline(R(19.6), `<span class="y">?</span> Approve these rules <span class="fnt">(space toggles · enter approves)</span>`);
+const RL = R(19.8), RH = 7.0;
+const RBOX = lineBox(rh.i, rq.i, 1020);
+lockOn(RL, RBOX, "#6BD9A0", RH, 1.25, 190);
+rrows.forEach((r, i) => { tl.set(r.el, { attr: { class: "tl tsel" } }, RL + 1.0 + i * .6); tl.set(r.el, { attr: { class: "tl" } }, RL + 1.6 + i * .6); sfx(RL + 1.0 + i * .6, "blip"); });
+tl.set(rrows[2].el, { attr: { class: "tl tsel" } }, RL + 2.2);
+tl.set(rrows[2].el.querySelector(".cb"), { attr: { class: "cb" } }, RL + 2.6); sfx(RL + 2.6, "key");
+tl.to(rrows[2].el.querySelectorAll("span:not(.cb)"), { color: "#6F6C64", textDecoration: "line-through", duration: .2 }, RL + 2.6);
+tl.set(rrows[2].el, { attr: { class: "tl" } }, RL + 3.2);
+const [, cy3] = lineBox(rrows[2].i, rrows[2].i);
+tl.set("#call2", { left: RBOX[2] + 26, top: cy3 - 12 }, RL);
+tl.fromTo("#call2", { opacity: 0, x: -30, scale: .8 }, { opacity: 1, x: 0, scale: 1, duration: .6, ease: SPR }, RL + 2.8);
+const [, cy1] = lineBox(rrows[0].i, rrows[0].i);
+tl.set("#call1", { left: RBOX[2] + 26, top: cy1 - 12 }, RL);
+tl.fromTo("#call1", { opacity: 0, x: -30, scale: .8 }, { opacity: 1, x: 0, scale: 1, duration: .6, ease: SPR }, RL + 3.6);
+tl.to(["#call1", "#call2"], { opacity: 0, duration: .3 }, RL + RH);
+const tk = RL + 5.6;
+tl.set("#keycap", { left: 1620, top: 820 }, 0);
+tl.fromTo("#keycap", { opacity: 0, scale: .6, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .35, ease: SPR }, tk - .5);
+sfx(tk, "key");
+tl.to("#keycap", { y: 8, boxShadow: "0 0 0 #141312,0 10px 30px rgba(0,0,0,.6)", duration: .08, yoyo: true, repeat: 1 }, tk);
+tl.to("#keycap", { opacity: 0, duration: .3 }, tk + .8);
+tline(tk + .2, `  <span class="g">✓</span> 2 rules approved`);
+
+/* SEARCH: the engine, not the AI */
+const S0 = R(27.4), BRK = R(33.2);
+tline(S0, `<span>■ Engine</span><span class="mut">searching · seed 7 · 2 rules · every rule checked after every step</span>`);
+tline(S0 + .3, `<span class="fnt">  ⎿ </span><span id="tbar" class="g"></span><span id="tseq">0</span><span class="mut">sequences ·</span><span id="treq">0</span><span class="mut">requests</span>`);
+show("#counter", S0);
+tl.fromTo("#counter", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .5, ease: EXPO }, S0);
+tl.to(P, { seq: 1842, req: 23107, duration: BRK - S0 - .3, ease: "power1.in" }, S0 + .3);
+tl.to("#counter", { opacity: 0, x: 60, duration: .4 }, BRK + .2);
+cam(S0, 1040, 600, 1.08, BRK - S0, "sine.inOut");
+
+/* BREAK: glitch, giant "Rule broken.", then the counterexample built big */
+const b = BRK;
+const vio = tline(b, `<span class="r">✗ Rule refunded_total_le_order_total broken in 11 steps</span>`);
+sfx(b, "impact"); sfx(b, "glitch"); sfx(b + 2.2, "swipe");
+tl.to(P, { glitch: 1, duration: .02 }, b); tl.to(P, { glitch: 0, duration: .02 }, b + .12);
+tl.to(P, { glitch: 1, duration: .02 }, b + .2); tl.to(P, { glitch: 0, duration: .02 }, b + .3);
+tl.fromTo("#flash", { opacity: 0, background: "#FF8C83" }, { opacity: .5, duration: .04 }, b);
+tl.to("#flash", { opacity: 0, duration: .5 }, b + .06);
+tl.to(CAM, { shake: 40, duration: .02 }, b); tl.to(CAM, { shake: 0, duration: .6, ease: "power2.out" }, b + .05);
+tl.to("#dim", { opacity: .8, duration: .3 }, b + .1);
+tl.to(BG, { red: 2.4, duration: .3 }, b);
+show("#broken", b + .15);
+tl.fromTo("#broken .main", { scale: 1.9, opacity: 0, letterSpacing: ".12em" }, { scale: 1, opacity: 1, letterSpacing: "-.03em", duration: .5, ease: "expo.out" }, b + .15);
+tl.fromTo("#broken .c1", { opacity: .9, x: -26 }, { opacity: 0, x: 0, duration: .5, ease: "power2.out" }, b + .2);
+tl.fromTo("#broken .c2", { opacity: .9, x: 26 }, { opacity: 0, x: 0, duration: .5, ease: "power2.out" }, b + .2);
+burst(b + .3, 960, 470, "255,140,131", { n: 140, sp: 800, g: 120, sz: 4, d: 1.1 });
+tl.to("#broken", { scale: .18, x: 690, y: -350, opacity: 0, duration: .6, ease: "power3.in" }, b + 2.2);
+tl.fromTo("#dock", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: SPR }, b + 2.7);
+hide("#broken", b + 2.9);
+const x0 = b + 3.0;
+show("#cx", x0);
+$("#accord").innerHTML = Array.from({ length: 11 }, () => "<i></i>").join("");
+const accEls = $$("#accord i");
+for (let i = 0; i < 11; i++) sfx(x0 + i * .04, "blip"); sfx(x0 + 1.0, "swipe"); sfx(x0 + 1.7, "swipe");
+tl.fromTo(accEls, { opacity: 0, y: 30, scale: .5 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: SPR, stagger: .04 }, x0);
+tl.fromTo("#acclab", { opacity: 0 }, { opacity: 1, duration: .3 }, x0 + .3);
+tl.to(accEls.slice(7), { width: 0, marginLeft: -12, opacity: 0, duration: .45, ease: "power3.inOut", stagger: .03 }, x0 + 1.0);
+tl.to(accEls.slice(4, 7), { width: 0, marginLeft: -12, opacity: 0, duration: .45, ease: "power3.inOut", stagger: .03 }, x0 + 1.7);
+tl.to(P, { acc: 1, duration: .01 }, x0 + 1.2); tl.to(P, { acc: 2, duration: .01 }, x0 + 1.9); tl.to(P, { acc: 3, duration: .01 }, x0 + 2.1);
+tl.to(accEls.slice(0, 4), { background: "#E0563F", duration: .2, stagger: .05 }, x0 + 2.1);
+tl.to("#accord", { opacity: 0, y: -30, duration: .4 }, x0 + 2.6);
+$$("#steps .step").forEach((s, i) => { sfx(x0 + 2.75 + i * .55, "pop");
+  tl.fromTo(s, { opacity: 0, y: 60, rotateX: -50, transformPerspective: 900, filter: "blur(10px)" }, { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: .6, ease: EXPO }, x0 + 2.7 + i * .55);
+});
+tl.to(P, { ref2: 100, duration: .5, ease: "power2.out" }, x0 + 4.1);
+tl.to(P, { ref2: 200, duration: .5, ease: "power2.out" }, x0 + 4.9);
+tl.fromTo("#ledger2 .cell", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease: EXPO, stagger: .12 }, x0 + 3.8);
+tl.fromTo("#ref2", { scale: 1 }, { scale: 1.25, duration: .18, yoyo: true, repeat: 1 }, x0 + 5.4);
+cam(x0, 960, 520, 1.0, 0);
+tl.fromTo(CAM, { s: 1 }, { s: 1.06, duration: 11, ease: "sine.inOut" }, x0);
+$("#dots10").innerHTML = Array.from({ length: 10 }, () => "<i></i>").join("");
+for (let i = 0; i < 10; i++) sfx(x0 + 6.05 + i * .09, "tick"); sfx(x0 + 7.42, "thud");
+tl.fromTo("#dots10 i", { scale: 0 }, { scale: 1, duration: .35, ease: "back.out(3)", stagger: .09 }, x0 + 6.0);
+tl.fromTo("#replay span", { opacity: 0, scale: 2.2, rotate: -8 }, { opacity: 1, scale: 1, rotate: -2, duration: .35, ease: "power4.in" }, x0 + 7.1);
+tl.to(CAM, { shake: 18, duration: .02 }, x0 + 7.45); tl.to(CAM, { shake: 0, duration: .4 }, x0 + 7.5);
+burst(x0 + 7.45, 960, 880, "107,217,160", { n: 70, sp: 420, g: 80, sz: 3 });
+const xe = x0 + 11.2;
+tl.to("#cx", { opacity: 0, y: -60, filter: "blur(10px)", duration: .6, ease: "power2.in" }, xe);
+hide("#cx", xe + .6);
+tl.to("#dim", { opacity: 0, duration: .6 }, xe + .1);
+tl.to(BG, { red: 1, duration: .6 }, xe);
+/* meanwhile the transcript records the same proof */
+tline(b + 4.0, `<span class="fnt">  Shrinking → 7 steps</span>`);
+tline(b + 4.7, `<span class="fnt">  Shrinking → 4 steps</span>`);
+const cxh = tline(b + 5.4, `<b class="r">COUNTEREXAMPLE cx-001</b>`);
+tline(b + 5.7, `<span class="mut">  A refund never makes the refunded total exceed the order total</span>`);
+["admin    create_product(price=100)", "customer place_order(product, qty=1)   total 100", "customer cancel_order(order)           refunded 100", "admin    refund_order(order, amount=100) refunded 200"].forEach((s, i) => tline(b + 6.0 + i * .25, `  ${i + 1}. ${s}`));
+const cxe = tline(b + 7.4, `  Replayed 10/10 on the real app <span class="g">✓</span>`);
+lockOn(xe + .5, lineBox(cxh.i, cxe.i, 1000), "#FF8C83", 3.2, 1.36);
+
+/* DIAGNOSE + FIX */
+const DG = xe + 4.2;
+agent(DG, DG + 2.0, "Detective", "#A98BF0", "tracing the root cause", "found it", [[.5, "reads src/routes/orders.js with the counterexample as evidence"]]);
+const rc1 = tline(DG + 2.2, `<b>Root cause src/routes/orders.js : 264</b>`);
+tline(DG + 2.4, `<span class="mut">  The refund is checked against order.total, not what is still refundable.</span>`);
+const rc3 = agent(DG + 2.8, DG + 4.0, "Diagnosis Reviewer", "#8BB8F0", "checking it against the evidence", "agrees with the evidence");
+lockOn(DG + 4.3, lineBox(rc1.i, rc3.i, 1000), "#FF8C83", 2.6, 1.45);
+const d0 = DG + 7.2;
+tl.to("#dim", { opacity: .82, duration: .4 }, d0 - .2);
+show("#diag", d0);
+tl.fromTo("#loc", { opacity: 0, letterSpacing: ".3em", filter: "blur(12px)" }, { opacity: 1, letterSpacing: "0em", filter: "blur(0px)", duration: .9, ease: EXPO }, d0);
+kin("#why", d0 + .6, { by: "wd", st: .04, y: 16, blur: 6 });
+tl.fromTo("#diff", { opacity: 0, y: 50, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .6, ease: EXPO }, d0 + 1.2);
+tl.fromTo("#diff > div", { opacity: 0 }, { opacity: 1, duration: .3, stagger: .15 }, d0 + 1.4);
+sfx(d0, "whoosh"); sfx(d0 + 3.2, "swipe"); sfx(d0 + 3.9, "shimmer"); [0, 1, 2].forEach(i => sfx(d0 + 5.15 + i * .35, "tick"));
+tl.to("#diff .dm", { x: -1500, opacity: 0, duration: .7, ease: "power3.in" }, d0 + 3.2);
+tl.to("#diff .dm", { height: 0, duration: .3 }, d0 + 3.9);
+tl.fromTo("#diff .dp", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: .9, ease: "power2.out" }, d0 + 3.9);
+tl.fromTo("#diff .scan", { left: -200 }, { left: 1500, duration: .9, ease: "power2.out" }, d0 + 3.9);
+tl.fromTo("#diff .dp", { boxShadow: "0 0 0 0 rgba(107,217,160,0)" }, { boxShadow: "0 0 40px 0 rgba(107,217,160,.35)", duration: .4, yoyo: true, repeat: 1 }, d0 + 4.8);
+tl.fromTo("#revs .pill", { opacity: 0, y: 20, scale: .7 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: SPR, stagger: .35 }, d0 + 5.1);
+cam(d0, 960, 540, 1, .9, "power3.inOut");
+tl.fromTo(CAM, { s: 1 }, { s: 1.05, duration: 7.5, ease: "sine.inOut" }, d0 + .9);
+const de = d0 + 8.5;
+tl.to("#diag", { opacity: 0, x: -120, filter: "blur(10px)", duration: .6, ease: "power2.in" }, de);
+hide("#diag", de + .6);
+tl.to("#dim", { opacity: 0, duration: .6 }, de + .1);
+cam(de, 1000, 600, 1.12, 1.2, IO);
+agent(d0 + .8, d0 + 3.0, "Surgeon", "#6BD9A0", "writing a regression test first", "tests/rook_cx_001.test.js fails before the fix");
+tline(d0 + 3.4, `<span class="y">◆</span> Fix ready · src/routes/orders.js <span class="fnt">(1 line)</span>`);
+agent(d0 + 3.8, d0 + 5.0, "Fix Reviewer", "#9ED98B", "reviewing the patch", "minimal, matches the root cause");
+
+/* VERIFY: four engine checks, then the verdict */
+const V0 = de + 1.6, v = V0 + .4;
+tline(V0, `<span>■ Verify</span><span class="mut">4 checks · decided by the engine</span>`);
+["Exact replay: rule holds in 10/10 replays", "Project tests: npm test · all passed", "Regression test: rook_cx_001 passes", "Fresh search: new seed · no violation"].forEach((s, i) => tline(v + .95 + i * 1.35, `  <span class="g">✓</span> ${s}`));
+tl.to("#dim", { opacity: .8, duration: .4 }, v - .2);
+cam(v, 960, 540, 1, .8, IO);
+show("#ver", v);
+kin("#ver .lab", v, { st: .02, y: 16, blur: 6 });
+$$(".check").forEach((c, i) => {
+  const at = v + .5 + i * 1.35; sfx(at, "swipe"); sfx(at + .47, "tick");
+  tl.fromTo(c, { opacity: 0, x: -80, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: .5, ease: EXPO }, at);
+  tl.to(c.querySelector(".tick"), { scale: 1, duration: .55, ease: "back.out(3)" }, at + .45);
+  tl.fromTo(c, { boxShadow: "0 0 0 0 rgba(107,217,160,0)" }, { boxShadow: "0 0 0 2px rgba(107,217,160,.7)", duration: .2, yoyo: true, repeat: 1 }, at + .45);
+  burst(at + .5, 1455, 250 + i * 104, "107,217,160", { n: 24, sp: 130, g: 30, sz: 3, d: .5 });
+});
+const vv = v + 6.0; sfx(vv, "chord"); sfx(vv + 1.4, "pop");
+tl.to("#gbloom", { opacity: 1, duration: .6 }, vv);
+tl.to(BG, { green: 3, duration: .6 }, vv);
+tl.to("#checks", { y: -40, scale: .9, opacity: .55, duration: .6, ease: IO }, vv);
+tl.fromTo("#verdict", { opacity: 0, scale: .6, filter: "blur(20px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: .8, ease: SPR }, vv + .1);
+burst(vv + .3, 960, 770, "107,217,160", { n: 160, sp: 900, g: 140, sz: 4, d: 1.3 });
+tl.to(CAM, { shake: 14, duration: .02 }, vv + .3); tl.to(CAM, { shake: 0, duration: .5 }, vv + .35);
+tl.fromTo("#prcard div", { opacity: 0, rotateX: -90 }, { opacity: 1, rotateX: 0, duration: .7, ease: SPR }, vv + 1.4);
+const ve = vv + 4.2;
+tl.to("#ver", { opacity: 0, filter: "blur(10px)", duration: .6, ease: "power2.in" }, ve);
+hide("#ver", ve + .6);
+tl.to("#dim", { opacity: 0, duration: .5 }, ve + .1);
+tl.to(BG, { green: 1, duration: .6 }, ve);
+const s1 = tline(ve + .4, `<b class="g">✓ FIX VERIFIED</b>`);
+tline(ve + .8, `  <span class="g">✓</span> Committed on branch rook/fix-cx-001`);
+tline(ve + 1.2, `  <span class="g">✓</span> Pull request opened with the counterexample, the diagnosis and the checks`);
+const s4 = tline(ve + 1.6, `<span class="g">●</span> Run done · 1 counterexample · fixed and verified`);
+lockOn(ve + 1.9, lineBox(s1.i, s4.i, 1100), "#6BD9A0", 3.4, 1.34);
+const TEND = ve + 6.2;
+["#chips", "#dock"].forEach(s => tl.to(s, { opacity: 0, duration: .4 }, TEND - .6));
+
+/* ================= SCENE 9 · web (brief) ================= */
+const W0 = TEND;
+sfx(W0, "whoosh"); sfx(W0 + 2.0, "blip"); sfx(W0 + 2.3, "tick"); sfx(W0 + 3.1, "keys", 1.1); sfx(W0 + 4.7, "swipe"); [0, 1, 2].forEach(i => sfx(W0 + 5.0 + i * .15, "tick"));
+tl.to("#term", { width: 1500, height: 840, left: 210, top: 130, borderRadius: 22, opacity: 0, duration: .7, ease: "power3.inOut" }, W0);
+hide("#s4", W0 + .7);
+show("#s9", W0 + .3);
+cam(W0, 960, 540, 1, 0);
+tl.fromTo("#web", { opacity: 0, scale: .9, rotateX: 14, transformPerspective: 1600, y: 80 }, { opacity: 1, scale: 1, rotateX: 0, y: 0, duration: 1.1, ease: EXPO }, W0 + .3);
+kin("#webtag", W0 + .5, { by: "wd", st: .05, y: 14, blur: 6 });
+tl.set("#bt1", { attr: { class: "on" } }, W0 + .9);
+tl.fromTo("#beat span", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .4, stagger: .1 }, W0 + .7);
+tl.fromTo("#cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -240, y: 290, duration: 1.1, ease: "power2.inOut" }, W0 + .9);
+tl.to("#cursor", { scale: .8, duration: .08, yoyo: true, repeat: 1 }, W0 + 1.95);
+tl.fromTo("#menu", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .35, ease: EXPO }, W0 + 2.0);
+tl.to("#cursor", { y: 150, duration: .3, ease: "power2.inOut" }, W0 + 2.05);
+tl.to("#repochip", { opacity: 1, duration: .15 }, W0 + 2.9);
+tl.to("#cursor", { opacity: 0, duration: .3 }, W0 + 3.0);
+tl.set("#bt1", { attr: { class: "" } }, W0 + 2.0); tl.set("#bt2", { attr: { class: "on" } }, W0 + 2.0);
+tl.fromTo("#mshop", { backgroundColor: "rgba(224,86,63,0)" }, { backgroundColor: "rgba(224,86,63,.16)", duration: .2 }, W0 + 2.3);
+
+tl.to("#menu", { opacity: 0, duration: .25 }, W0 + 2.9);
+tl.set("#webph", { display: "none" }, W0 + 3.1);
+tl.to(P, { web: 1, duration: 1.1, ease: "none" }, W0 + 3.1);
+cam(W0 + 1, 1000, 640, 1.12, 3, "sine.inOut");
+cam(W0 + 4.4, 1060, 470, 1.06, 1.2, IO);
+tl.set("#bt2", { attr: { class: "" } }, W0 + 4.8); tl.set("#bt3", { attr: { class: "on" } }, W0 + 4.8);
+tl.fromTo("#wrules", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .6, ease: EXPO }, W0 + 4.8);
+tl.fromTo("#wrules .r", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .4, stagger: .15, ease: EXPO }, W0 + 5.0);
+tl.to("#s9", { opacity: 0, scale: .94, filter: "blur(10px)", duration: .6, ease: "power2.in" }, W0 + 7.4);
+hide("#s9", W0 + 8);
+
+/* ================= SCENE 9b · by the numbers + safety ================= */
+const N0 = W0 + 8;
+show("#s9b", N0);
+cam(N0, 960, 540, 1.06, 0); cam(N0, 960, 540, 1, 9, "sine.out");
+sfx(N0, "whoosh");
+$$("#nums .tile").forEach((el, i) => {
+  const at = N0 + .3 + i * .45;
+  tl.fromTo(el, { opacity: 0, y: 80, rotateX: -60, transformPerspective: 900, filter: "blur(12px)" }, { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: .7, ease: EXPO }, at);
+  sfx(at, "pop"); sfx(at + .3, "flap", .8);
+});
+[[0, 13.99, 14], [1, 1.99, 2], [2, 10.99, 11], [3, 14.99, 15]].forEach(([k, v, n], i) => {
+  flapInit($(`#nf${k}`), String(n - 1).length);
+  tl.to(P.nums, { [k]: v, duration: .9, ease: "power2.out" }, N0 + .6 + i * .45);
+});
+tl.to("#nums", { y: -170, scale: .82, duration: .8, ease: IO }, N0 + 4.9);
+$$("#safe div").forEach((el, i) => {
+  const at = N0 + 5.2 + i * .5;
+  tl.fromTo(el, { opacity: 0, x: -60, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: .6, ease: EXPO }, at);
+  tl.fromTo(el.querySelector("i"), { scale: 0 }, { scale: 1, duration: .5, ease: "back.out(3)" }, at + .2);
+  sfx(at + .2, "tick");
+});
+tl.to("#s9b", { opacity: 0, scale: .95, filter: "blur(10px)", duration: .6, ease: "power2.in" }, N0 + 9.4);
+hide("#s9b", N0 + 10);
+
+/* ================= SCENE 10 · close ================= */
+const E0 = N0 + 10;
+show("#end", E0);
+cam(E0, 960, 540, 1.08, 0);
+cam(E0, 960, 540, 1, 6, "sine.out");
+sfx(E0, "whoosh"); sfx(E0 + .2, "thock"); sfx(E0 + 7.0, "final");
+tl.fromTo("#end .glyph", { scale: 0, rotate: -20 }, { scale: 1, rotate: 0, duration: 1, ease: ELA }, E0 + .1);
+kin("#e1", E0 + .5, { by: "wd", st: .07, y: 40, blur: 12 });
+kin("#e2", E0 + 1.8, { st: .03, y: 60, blur: 16, dur: .9 });
+tl.fromTo("#elinks span", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6, ease: EXPO, stagger: .15 }, E0 + 3.4);
+kin("#ebob", E0 + 4.2, { by: "wd", st: .05, y: 12, blur: 6 });
+tl.to("#end .glyph", { filter: "drop-shadow(0 0 30px rgba(224,86,63,.9))", scale: 1.12, duration: .35, yoyo: true, repeat: 1, ease: "sine.inOut" }, E0 + 7.0);
+tl.to("#black", { opacity: 1, duration: .8 }, E0 + 8.6);
+const DURATION = E0 + 9.5;
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ================= captions (the voiceover lines) ================= */
+const CAPS = [
+  [0.6, 5.6, "Three normal requests: place an order, cancel it, refund it."],
+  [5.8, 9.9, "The customer paid a hundred, and got two hundred back."],
+  [10.0, 12.2, "And every test still passes."],
+  [13.9, 17.8, "AI reviewers can only say: this might be wrong. That's a guess."],
+  [18.4, 20.5, "Rook doesn't guess. It proves."],
+  [21.3, 24.6, "This is Rook. Proof over prediction, powered by IBM Bob."],
+  [26.9, 30.7, "IBM Bob's agents read your code and propose rules."],
+  [30.8, 34.7, "A deterministic engine runs your real app and judges it."],
+  [34.9, 37.9, "The model never grades itself."],
+  [38.0, 39.7, "Let's see it run."],
+  [R(1.0), R(3.9), "One command, on a real Express app."],
+  [R(4.1), R(6.7), "The Scout reads the repo."],
+  [R(6.9), R(9.5), "The Mechanic starts it in a Docker sandbox."],
+  [R(9.7), R(12.5), "The Mapper turns the API into actions."],
+  [R(12.7), R(15.4), "The Lawmaker proposes rules from the code."],
+  [R(15.7), R(18.5), "The Rule Critic throws out weak ones."],
+  [RL + .1, RL + 3.2, "Nothing runs until a human approves."],
+  [RL + 3.4, RL + 6.9, "Here, a wrong rule gets unticked. Two rules approved."],
+  [S0 + .2, b - .1, "Now the engine fires real requests and checks every rule, every step."],
+  [b + .2, b + 5.2, "It catches the break and shrinks it to just four steps."],
+  [b + 5.4, b + 8.8, "Refunded 200 on a 100 order.", "Refunded two hundred, on a one-hundred order."],
+  [b + 9.0, xe + .2, "Replayed ten times. Ten out of ten. A real bug, not a prediction."],
+  [xe + .6, xe + 3.9, "Saved as counterexample cx-001.", "Saved as counterexample number one."],
+  [DG + .1, DG + 4.2, "The Detective finds the root cause: line 264.", "The Detective finds the root cause: line two sixty-four."],
+  [DG + 4.4, d0 - .1, "A reviewer checks it against the evidence."],
+  [d0 + .2, de, "The Surgeon writes a regression test first, then a one-line fix. A second reviewer checks it."],
+  [de + .3, de + 1.9, "One line changed."],
+  [v + .1, v + 5.9, "Four engine checks: exact replay, your tests, the new test, a fresh search."],
+  [v + 6.1, ve + .2, "Only then does Rook say: fixed and verified."],
+  [ve + .6, TEND - .2, "Then it commits on a branch and opens a pull request with the evidence."],
+  [W0 + .4, W0 + 7.4, "The same agents run on the web. Sign in, connect GitHub, pick a repo."],
+  [N0 + .3, N0 + 4.9, "Thirteen IBM Bob agents, one deterministic engine."],
+  [N0 + 5.1, N0 + 9.6, "Your app runs in a sandbox, and Bob's output is never executed."],
+  [E0 + .5, E0 + 8.4, "Don't ask AI if your code is correct. Make the code prove it."],
+];
+
+/* ================= per-frame draw ================= */
+function glitch(t){
+  const f = Math.floor(t * FPS), sc = $("#screen");
+  if (P.glitch > .5) { sc.style.transform = `translateX(${(hash(f, 8) - .5) * 30}px) skewX(${(hash(f, 9) - .5) * 8}deg)`; sc.style.textShadow = "-4px 0 #ff2a55, 4px 0 #00e0ff"; sc.style.filter = `hue-rotate(${hash(f, 10) * 90}deg)`; }
+  else { sc.style.transform = "none"; sc.style.textShadow = "none"; sc.style.filter = "none"; }
+  const bd = $("#badge");
+  if (P.fglitch > .5) { bd.style.transform = `translateX(${(hash(f, 11) - .5) * 30}px) skewX(${(hash(f, 12) - .5) * 30}deg)`; bd.style.textShadow = "-4px 0 #ff2a55, 4px 0 #00e0ff"; bd.style.opacity = hash(f, 13) > .3 ? 1 : .2; }
+  else { bd.style.textShadow = "none"; }
+}
+const NUM_STEPS = [[...Array(14).keys()], [0, 1], [...Array(11).keys()], [...Array(15).keys()]];
+const CMD = ' rook run ~/demo/shop-app --request "find refund and order bugs"', SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
+let T_NOW = 0;
+function draw(t){ T_NOW = t;
+  applyCam(t);
+  drawBg(t); drawFx(t); drawGrain(t);
+  for (let i = 0; i < 3; i++) renderCall(i, Math.round(P.typed[i]));
+  flapSet($("#flap1"), P.flap1, FLAP_STEPS);
+  P.nums.forEach((v, k) => flapSet($(`#nf${k}`), v, NUM_STEPS[k]));
+  $("#cseq").textContent = Math.round(P.seq).toLocaleString("en-IN");
+  $("#creq").textContent = Math.round(P.req).toLocaleString("en-IN");
+  $("#ref2").textContent = Math.round(P.ref2);
+  const acN = ["11", "7", "4", "4"][Math.round(P.acc)]; if ($("#accn").textContent !== acN) $("#accn").textContent = acN;
+  $("#accA").firstChild.textContent = P.acc >= 3 ? "smallest proof: " : "shrinking ";
+  const wt = "Find refund and order bugs"; $("#webtype").textContent = wt.slice(0, Math.round(P.web * wt.length));
+  blinkAll(t); glitch(t);
+  const cm = CMD.slice(0, Math.round(P.cmd * CMD.length)); if ($("#cmd").textContent !== cm) $("#cmd").textContent = cm;
+  $("#cur").style.opacity = P.cmd >= 1 && (t * 2 % 1) > .5 ? 0 : 1;
+  const sp = SPIN[Math.floor(t * 12) % SPIN.length]; $$(".spin").forEach(e => { if (e.textContent !== sp) e.textContent = sp; });
+  const q = P.seq / 1842, bar = "█".repeat(Math.round(q * 18)) + "░".repeat(18 - Math.round(q * 18));
+  $("#tbar").textContent = bar; $("#tseq").textContent = Math.round(P.seq).toLocaleString("en-IN"); $("#treq").textContent = Math.round(P.req).toLocaleString("en-IN");
+  const c = CAPS.find(([a, b]) => t >= a && t <= b), txt = c ? c[2] : "";
+  if ($("#capt").textContent !== txt) $("#capt").textContent = txt;
+  $("#clock").textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+}
+
+/* ================= speed ramps: static holds play faster ================= */
+const WARP = [[24.3, 26.0, 3], [de - 1.9, de - .1, 3], [W0 + 6.0, W0 + 7.9, 3], [E0 + 5.0, E0 + 6.8, 3]]; /* [from, to, speed] in timeline time */
+function toOut(ti){ return ti - WARP.reduce((acc, [a, b, k]) => acc + Math.max(0, Math.min(ti, b) - a) * (1 - 1 / k), 0); }
+function toIn(to){
+  let pOut = 0, pIn = 0;
+  for (const [a, b, k] of WARP) {
+    const oa = pOut + (a - pIn); if (to <= oa) return pIn + (to - pOut);
+    const ob = oa + (b - a) / k; if (to <= ob) return a + (to - oa) * k;
+    pOut = ob; pIn = b;
+  }
+  return pIn + (to - pOut);
+}
+
+/* ================= controls + render hook (all in output time) ================= */
+window.DURATION = toOut(DURATION);
+window.CAPS = CAPS.map(([a, b, ...rest]) => [toOut(a), toOut(b), ...rest]);
+window.SFX = SFX.map(([t, k, d]) => [toOut(t), k, d]);
+window.MUSIC = { pulse: [toOut(T0), toOut(TEND)] };
+$("#scrub").max = window.DURATION;
+window.seek = async t => { const ti = toIn(t); tl.pause(); tl.seek(ti, false); draw(ti); };
+let playing = false, t0 = 0, st = 0;
+function loop(now){ if (!playing) return; const t = st + (now - t0) / 1000; if (t >= window.DURATION) { playing = false; return; } seek(t); $("#scrub").value = t; requestAnimationFrame(loop); }
+$("#play").onclick = () => { playing = !playing; $("#play").textContent = playing ? "Pause" : "Play"; if (playing) { st = +$("#scrub").value; if (st >= window.DURATION - .1) st = 0; t0 = performance.now(); requestAnimationFrame(loop); } };
+$("#scrub").oninput = e => { playing = false; $("#play").textContent = "Play"; seek(+e.target.value); };
+$("#capbtn").onclick = () => { document.body.classList.toggle("nocap"); $("#capbtn").textContent = document.body.classList.contains("nocap") ? "Captions off" : "Captions on"; };
+document.fonts.ready.then(async () => { buildShatter(); await seek(params.has("t") ? +params.get("t") : 0); window.READY = true; });
+}
+</script>

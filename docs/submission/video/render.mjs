@@ -1,12 +1,13 @@
 // Render rook-film.html to MP4: seek the GSAP timeline frame by frame in headless Chrome, pipe JPEGs to ffmpeg.
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const [,, html, out, fpsArg, fromArg, toArg] = process.argv;
 const FPS = Number(fpsArg || 30), FROM = Number(fromArg || 0);
-const chrome = spawn("google-chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${mkdtempSync(join(tmpdir(), "rf-"))}`,
-  "--no-first-run", "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1920,1080", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const profile = mkdtempSync(join(tmpdir(), "rf-"));
+const chrome = spawn("google-chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
+  "--no-first-run", "--hide-scrollbars", "--allow-file-access-from-files", "--force-device-scale-factor=1", "--window-size=1920,1080", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
 const wsUrl = await new Promise(res => { let b = ""; chrome.stderr.on("data", d => { b += d; const m = b.match(/ws:\/\/\S+/); if (m) res(m[0]); }); });
 const port = new URL(wsUrl).port;
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -30,4 +31,4 @@ for (let f = 0; f < total; f++) {
   if (!ff.stdin.write(Buffer.from(shot.result.data, "base64"))) await new Promise(r => ff.stdin.once("drain", r));
   if (f % 150 === 0) console.log(`frame ${f}/${total}`);
 }
-ff.stdin.end(); await new Promise(r => ff.on("close", r)); chrome.kill(); console.log("done", out);
+ff.stdin.end(); await new Promise(r => ff.on("close", r)); chrome.kill(); await new Promise(r => chrome.on("exit", r)); try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} console.log("done", out);

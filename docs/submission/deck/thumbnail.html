@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rook Thumbnail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:#1A1918;font-family:"IBM Plex Sans",sans-serif;color:#F0EEE6}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(1000px 800px at 78% 30%,rgba(224,86,63,.30),transparent 62%),radial-gradient(900px 700px at 0% 100%,rgba(107,217,160,.12),transparent 60%)}
+.slide::after{content:"";position:absolute;inset:0;opacity:.06;background-image:radial-gradient(#fff 1.4px,transparent 1.4px);background-size:30px 30px}
+.slide > *{position:absolute;z-index:1}
+.logo{left:110px;top:92px;display:flex;align-items:center;gap:26px;font-family:Newsreader,serif;font-size:96px;letter-spacing:-.03em}
+.logo svg{width:92px;height:92px}
+.h{left:104px;top:300px;font-family:Newsreader,serif;font-size:170px;line-height:.98;letter-spacing:-.035em}
+.h .dim{color:#8f8b82}
+.h em{color:#E0563F;font-style:italic}
+.strike{left:300px;top:372px;width:590px;height:16px;background:#FF8C83;border-radius:8px;transform:rotate(-3deg)}
+.bob{left:110px;top:760px;display:flex;gap:18px}
+.bob span{font-size:38px;font-weight:600;padding:14px 30px;border-radius:999px;background:rgba(240,238,230,.08);box-shadow:0 0 0 2px #3A3936 inset}
+.bob span b{color:#E0563F}
+.card{right:100px;top:150px;width:640px;padding:34px 38px;border-radius:30px;background:#262624;box-shadow:0 0 0 3px #FF8C83,0 50px 120px rgba(0,0,0,.6);transform:rotate(2deg)}
+.card .l{font-size:24px;letter-spacing:.16em;text-transform:uppercase;color:#FF8C83;font-weight:700}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;font-family:"IBM Plex Mono",monospace}
+.card .row small{font-family:"IBM Plex Sans",sans-serif;font-size:28px;color:#A8A59B;font-weight:600}
+.card .row b{font-size:96px;font-weight:600}
+.ok{right:150px;top:640px;font-size:60px;font-weight:700;color:#12251b;background:#6BD9A0;padding:18px 40px;border-radius:24px;box-shadow:0 30px 80px rgba(107,217,160,.35);transform:rotate(-2deg)}
+.crew{right:120px;bottom:90px;display:flex;gap:18px}
+.blob{position:relative;width:86px;height:80px;border-radius:52% 48% 44% 46% / 58% 56% 44% 42%;box-shadow:inset -10px -12px 0 rgba(0,0,0,.15),0 14px 30px rgba(0,0,0,.35)}
+.blob i{position:absolute;top:28px;width:11px;height:17px;border-radius:6px;background:#141312}
+.blob i:first-child{left:25px}.blob i:last-child{right:25px}
+</style>
+<section class="slide">
+  <div class="logo"><svg viewBox="0 0 32 32"><path fill="#E0563F" d="M9 7h3v3h2V7h4v3h2V7h3v6l-2 2v7h2v3H9v-3h2v-7l-2-2z"/></svg>Rook</div>
+  <div class="h"><span class="dim">AI guesses.</span><br>Rook <em>proves.</em></div>
+  <div class="strike"></div>
+  <div class="bob"><span>13 <b>IBM Bob</b> agents</span><span>1 engine that judges</span></div>
+  <div class="card"><div class="l">✗ Rule broken</div>
+    <div class="row"><small>Order total</small><b>₹100</b></div>
+    <div class="row"><small>Refunded</small><b style="color:#FF8C83">₹200</b></div>
+  </div>
+  <div class="ok">✓ Fix verified</div>
+  <div class="crew"><div class="blob" style="background:#5EC8B8"><i></i><i></i></div><div class="blob" style="background:#F0A060"><i></i><i></i></div><div class="blob" style="background:#C98BF0"><i></i><i></i></div><div class="blob" style="background:#6BD9A0"><i></i><i></i></div></div>
+</section>
